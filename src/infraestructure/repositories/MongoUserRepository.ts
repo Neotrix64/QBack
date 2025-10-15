@@ -5,6 +5,12 @@ import { User } from "../../domain/models/User";
 export class MongoUserRepository implements UserRepository {
     async crear(user: User): Promise<User>{
         const created = new UserModel(user)
+        const emailExists = await UserModel.findOne({email: created.email});
+
+        if(emailExists){
+            throw new Error("This email already exists");
+        }
+
         const saved = await created.save();
 
         const plain: User = {
@@ -23,7 +29,7 @@ export class MongoUserRepository implements UserRepository {
     }
         async obtenerPorId(id: string): Promise<User | null> {
         const userDoc = await UserModel.findById(id);
-        if (!userDoc) return null; // o lanzar un error
+        if (!userDoc) return null;
         return userDoc.toObject() as User;
         }
 
