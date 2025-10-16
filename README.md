@@ -160,7 +160,14 @@ npm run dev
 
 ---
 
+## 🧑 Collaborators
+
 **Gustavo Ramírez**
 Software Engineer | Node.js · TypeScript · MongoDB
 📧 gustavo_angel27@hotmail.com
 🌐 [Github](https://github.com/Neotrix64)
+
+**Starling Jose**
+Software Engineer | C# · SQL · .NET
+📧 gonzalezmiranda188@gmail.com
+🌐 [Github](https://github.com/starling188)
