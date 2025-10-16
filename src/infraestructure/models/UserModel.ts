@@ -1,27 +1,35 @@
-import mongoose, {Schema, Document} from "mongoose";
+import mongoose, {Schema, Document, Types} from "mongoose";
 
 export interface UserDocument extends Document {
-    nombre: string;
-    segundoNombre: string;
-    apellido: string;
-    segundoApellido: string;
+    name: string;
+    middleName?: string;
+    lastName: string;
+    secondLastName?: string;
     email: string;
     password: string,
-    ingresoMensual: string,
-    cargo: string,
+    monthlyIncome: string,
+    cargo?: string,
+    transactions?: string[],  // Referencia a transaction
     plan: string
+    createdAt?: Date;
+    updatedAt?: Date;
+    isActive: string,
 }
 
 const UserSchema: Schema = new Schema({
-    nombre: {type: String, required: true, unique: false},
-    segundoNombre: {type: String, required: false, unique: false},
-    apellido: {type: String, required: true, unique: false},
-    segundoApellido: {type: String, required: false, unique: false},
+    name: {type: String, required: true, unique: false},
+    middleName: {type: String, required: false, unique: false},
+    lastName: {type: String, required: true, unique: false},
+    secondLastName: {type: String, required: false, unique: false},
     email: {type: String, required: true, unique: true},
     password: {type: String, required: true, unique: false},
-    ingresoMensual: {type: String, required: true, unique: false},
+    monthlyIncome: {type: String, required: true, unique: false},
     cargo: {type: String, required: false, unique: false},
-    plan: {type: String, required: true, unique: false, default: "free"}
-})
+    transactions: [{ type: Types.ObjectId, ref: "Transaction" }], // <--- relación
+    plan: {type: String, required: true, unique: false, default: "free"},
+    isActive: {type: Boolean, required: false, unique: false, default: true}
+},{
+    timestamps: true
+});
 
 export const UserModel = mongoose.model<UserDocument>('user', UserSchema)

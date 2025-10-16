@@ -1,11 +1,16 @@
 export interface User{
-    nombre: string;
-    segundoNombre?: string;
-    apellido: string;
-    segundoApellido?: string;
+    id?: string;
+    name: string;
+    middleName?: string;
+    lastName: string;
+    secondLastName?: string;
     email: string;
     password: string,
-    ingresoMensual: string,
+    monthlyIncome: string,
     cargo?: string,
+    transactions?: string[],  // Referencia a transaction
     plan: string
+    createdAt?: Date;
+    updatedAt?: Date;
+    isActive: boolean;
 }
