@@ -13,7 +13,7 @@ export class MongoUserRepository implements UserRepository {
     const created = new UserModel(user);
     const saved = await created.save();
 
-    return this.toDomain(saved); // ⬅️ Conversión segura a dominio
+    return this.toDomain(saved);
   }
 
   async obtenerPorId(id: string): Promise<User | null> {
@@ -35,7 +35,6 @@ export class MongoUserRepository implements UserRepository {
     return this.toDomain(updated);
   }
 
-  // 🔒 Método privado para convertir documento de Mongoose → dominio puro
   private toDomain(userDoc: any): User {
     return {
       id: userDoc._id?.toString(),

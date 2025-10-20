@@ -38,9 +38,3 @@ export class MongoTransactionRepository implements TransactionRepository{
 
     }
 }
-
-
-// const idExist = await TransactionModel.findById(id)
-//         if (!idExist) {
-//          throw new Error("This ID doesn't exists");
-//          }
