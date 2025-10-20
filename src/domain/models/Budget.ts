@@ -1,4 +1,4 @@
-export interface BudgetDto{
+export interface Budget{
 
  id?: string;
  userId: string;

@@ -1,4 +1,4 @@
-export interface CountryDto {
+export interface Country {
   id?: string; 
   countryid : string;
   name : string;// nombre del pais completo ejemplo Haiti, Venezuela etc

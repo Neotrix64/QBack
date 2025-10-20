@@ -1,10 +1,10 @@
 import { UserModel } from "../models/UserModel";
 import { UserRepository } from "../../domain/repositories/UserRepository";
-import { UserDto } from "../../domain/models/UserDto";
+import { User } from "../../domain/models/User";
 
 export class MongoUserRepository implements UserRepository {
   
-  async crear(user: UserDto): Promise<UserDto> {
+  async crear(user: User): Promise<User> {
     const emailExists = await UserModel.findOne({ email: user.email });
     if (emailExists) {
       throw new Error("This email already exists");
@@ -16,17 +16,17 @@ export class MongoUserRepository implements UserRepository {
     return this.toDomain(saved); 
   }
 
-  async obtenerPorId(id: string): Promise<UserDto | null> {
+  async obtenerPorId(id: string): Promise<User | null> {
     const userDoc = await UserModel.findById(id);
     return userDoc ? this.toDomain(userDoc) : null;
   }
 
-  async obtenerPorCorreo(email: string): Promise<UserDto | null> {
+  async obtenerPorCorreo(email: string): Promise<User | null> {
     const userDoc = await UserModel.findOne({ email });
     return userDoc ? this.toDomain(userDoc) : null;
   }
 
-  async cambiarPlan(id: string, plan: string): Promise<UserDto | null> {
+  async cambiarPlan(id: string, plan: string): Promise<User | null> {
     const userDoc = await UserModel.findById(id);
     if (!userDoc) return null;
 
@@ -35,7 +35,7 @@ export class MongoUserRepository implements UserRepository {
     return this.toDomain(updated);
   }
 
-  private toDomain(userDoc: any): UserDto {
+  private toDomain(userDoc: any): User {
     return {
       id: userDoc._id?.toString(),
       name: userDoc.name,

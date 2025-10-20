@@ -1,4 +1,4 @@
-export interface TaxesDto {
+export interface Taxes {
   id?: string; 
   name : string; // Ej: "ISR", "AFP", "IVA"
   rate : number; // Ej: 0.15 = 15%

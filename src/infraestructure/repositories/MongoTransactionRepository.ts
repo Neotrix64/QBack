@@ -17,7 +17,7 @@ export class MongoTransactionRepository implements TransactionRepository{
          throw new Error("This ID doesn't exists");
          }
 
-         return idExist.toObject()
+         return idExist ? this.toDomain(idExist) : null;
     }
 
     async cambiarEstadoActividad(id: string): Promise<Transaction | null>{
@@ -34,7 +34,7 @@ export class MongoTransactionRepository implements TransactionRepository{
 
          const newData = await transaction.save();
 
-         return newData.toObject()
+         return newData ? this.toDomain(newData) : null;
 
     }
 

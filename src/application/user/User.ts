@@ -1,4 +1,4 @@
-import { UserDto } from "../../domain/models/UserDto";
+import { User } from "../../domain/models/User";
 import { UserRepository } from "../../domain/repositories/UserRepository";
 import { IPasswordHasher } from "../../domain/ports/IPasswordHasher";
 
@@ -7,7 +7,7 @@ export class UserApplication{
         private readonly userRepo: UserRepository,
         private readonly hasher: IPasswordHasher
     ){}
-        async crear(user: UserDto): Promise<UserDto> {
+        async crear(user: User): Promise<User> {
             if(user.password){
                 const hashedpassword = await this.hasher.hash(user.password);
                 user.password = hashedpassword

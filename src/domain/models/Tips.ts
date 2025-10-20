@@ -1,4 +1,4 @@
-export interface TipsDto {
+export interface Tips {
   id?: string; 
   userid : string;
   message : string;

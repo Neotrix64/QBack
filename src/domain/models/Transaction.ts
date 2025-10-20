@@ -1,7 +1,7 @@
 //Hay algunos comentarios que los puse para no enredarme con los atributos y explicarlos mejor del porque XD
 
 
-export interface TransactionDto {
+export interface Transaction {
   id?: string; 
   userId: string; // Referencia a User
   amount: string;
