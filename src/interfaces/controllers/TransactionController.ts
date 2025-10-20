@@ -34,3 +34,12 @@ export const getId = async (req: Request<Params>, res: Response) =>{
 
     return res.status(200).json({data: idObtained})
 }
+
+export const changeStatus = async (req: Request<Params>, res: Response) =>{
+    const {id} = req.params;
+    const idObtained = await TransactionUseCase.cambiarEstadoActividad(id)
+
+    if(!idObtained) return res.status(404).json({message: "No Transaction with that Id has been found"})
+
+    return res.status(200).json({message: "changed status succesfully", data: idObtained})
+}

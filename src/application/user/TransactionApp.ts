@@ -13,4 +13,9 @@ export class TransactionApplication{
             const result = this.transactionRepo.obtenerPorId(id);
             return result;
         }
+
+        async cambiarEstadoActividad(id: string): Promise<Transaction | null>{
+            const result = this.transactionRepo.cambiarEstadoActividad(id);
+            return result;
+        }
 }
