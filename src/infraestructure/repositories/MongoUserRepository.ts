@@ -1,10 +1,10 @@
 import { UserModel } from "../models/UserModel";
 import { UserRepository } from "../../domain/repositories/UserRepository";
-import { User } from "../../domain/models/User";
+import { UserDto } from "../../domain/models/UserDto";
 
 export class MongoUserRepository implements UserRepository {
   
-  async crear(user: User): Promise<User> {
+  async crear(user: UserDto): Promise<UserDto> {
     const emailExists = await UserModel.findOne({ email: user.email });
     if (emailExists) {
       throw new Error("This email already exists");
@@ -16,17 +16,17 @@ export class MongoUserRepository implements UserRepository {
     return this.toDomain(saved); // ⬅️ Conversión segura a dominio
   }
 
-  async obtenerPorId(id: string): Promise<User | null> {
+  async obtenerPorId(id: string): Promise<UserDto | null> {
     const userDoc = await UserModel.findById(id);
     return userDoc ? this.toDomain(userDoc) : null;
   }
 
-  async obtenerPorCorreo(email: string): Promise<User | null> {
+  async obtenerPorCorreo(email: string): Promise<UserDto | null> {
     const userDoc = await UserModel.findOne({ email });
     return userDoc ? this.toDomain(userDoc) : null;
   }
 
-  async cambiarPlan(id: string, plan: string): Promise<User | null> {
+  async cambiarPlan(id: string, plan: string): Promise<UserDto | null> {
     const userDoc = await UserModel.findById(id);
     if (!userDoc) return null;
 
@@ -36,7 +36,7 @@ export class MongoUserRepository implements UserRepository {
   }
 
   // 🔒 Método privado para convertir documento de Mongoose → dominio puro
-  private toDomain(userDoc: any): User {
+  private toDomain(userDoc: any): UserDto {
     return {
       id: userDoc._id?.toString(),
       name: userDoc.name,
@@ -49,6 +49,8 @@ export class MongoUserRepository implements UserRepository {
       cargo: userDoc.cargo,
       plan: userDoc.plan,
       transactions: userDoc.transactions?.map((t: any) => t.toString()) ?? [],
+      Country : userDoc.Country,
+      Type_user : userDoc.Type_user,
       isActive: userDoc.isActive,
       createdAt: userDoc.createdAt,
       updatedAt: userDoc.updatedAt,

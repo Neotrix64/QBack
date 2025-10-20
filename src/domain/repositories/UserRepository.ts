@@ -1,8 +1,8 @@
-import {User} from "../models/User";
+import {UserDto} from "../models/UserDto";
 
 export interface UserRepository {
-    crear(user: User): Promise<User>;
-    obtenerPorId(id: string): Promise<User | null>;
-    obtenerPorCorreo(email: string): Promise<User | null>;
-    cambiarPlan(id: string, plan: string): Promise<User | null>;
+    crear(user: UserDto): Promise<UserDto>;
+    obtenerPorId(id: string): Promise<UserDto | null>;
+    obtenerPorCorreo(email: string): Promise<UserDto | null>;
+    cambiarPlan(id: string, plan: string): Promise<UserDto | null>;
 }

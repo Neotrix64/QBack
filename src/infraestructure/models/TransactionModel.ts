@@ -3,7 +3,7 @@ import mongoose, {Schema, Document, Types} from "mongoose";
 export interface TransactionDocument extends Document{
   userId: string; // Referencia a User
   amount: string;
-  type: 'income' | 'expense';
+  type: 'income' | 'expense' |  'inversion';
   category: string;
   description?: string;
   typeIncome?: string;

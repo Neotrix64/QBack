@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { UserApplication } from "../../application/user/User";
 import { MongoUserRepository } from "../../infraestructure/repositories/MongoUserRepository";
-import { User } from "../../domain/models/User";
+import { UserDto } from "../../domain/models/UserDto";
 import { BcryptPasswordHasher } from "../../infraestructure/adapters/BcryptPassHasher"
 
 const mongoRepo = new MongoUserRepository;
@@ -24,7 +24,7 @@ const userAppCasouso = new UserApplication(mongoRepo, hasher);
 
 export const CreateUser = async (req: Request, res: Response) =>{
     try{
-        const body: User = req.body;
+        const body: UserDto = req.body;
 
         if(!body.name){
             return res.status(404).json({message: "No Name Provided"});
