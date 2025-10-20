@@ -8,19 +8,6 @@ const mongoRepo = new MongoUserRepository;
 const hasher = new BcryptPasswordHasher();
 const userAppCasouso = new UserApplication(mongoRepo, hasher);
 
-    // name: string;
-    // middleName?: string;
-    // lastName: string;
-    // secondLastName?: string;
-    // email: string;
-    // password: string,
-    // monthlyIncome: string,
-    // cargo?: string,
-    // transactions?: string[],  // Referencia a transaction
-    // plan: string
-    // createdAt?: Date;
-    // updatedAt?: Date;
-    // isActive: string,
 
 export const CreateUser = async (req: Request, res: Response) =>{
     try{
@@ -32,6 +19,10 @@ export const CreateUser = async (req: Request, res: Response) =>{
 
         if(!body.lastName){
             return res.status(404).json({message: "No second name provided"});
+        }
+
+        if(!body.Type_user){
+            return res.status(404).json({message: "Not type user specified"})
         }
 
         if(!body.email){

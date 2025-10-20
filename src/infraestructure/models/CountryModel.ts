@@ -6,7 +6,7 @@ export interface CountryDocument extends Document {
   name: string; // Ejemplo: Haiti, Venezuela
   iSO_Code: string; // Ej: "DO", "US", "MX"
   coin: string; // Ej: "DOP", "USD", "MXN"
-  taxes?: string[]; // Relación con los diferentes tipos de taxes
+  taxes?: string[];
   createdAt?: Date;
   updatedAt?: Date;
   isActive: boolean;

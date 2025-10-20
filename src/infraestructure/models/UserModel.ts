@@ -27,7 +27,7 @@ const UserSchema: Schema = new Schema({
     password: {type: String, required: true, unique: false},
     monthlyIncome: {type: String, required: true, unique: false},
     cargo: {type: String, required: false, unique: false},
-    transactions: [{ type: Types.ObjectId, ref: "Transaction" }], // <--- relación
+    transactions: [{ type: Types.ObjectId, ref: "Transaction" }],
     plan: {type: String, required: true, unique: false, default: "free"},
     Country : {type : String, required: true, unique: true},
     Type_user : {type : String , required : true , unique: true},

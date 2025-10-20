@@ -6,7 +6,7 @@ export interface TaxesDocument extends Document {
   rate: number; // Ej: 0.15 = 15%
   exemptAmount?: number; // Optional
   userType: string; // e.g., "employee", "freelancer", "company"
-  isAutomaticallyWithheld: boolean; // e.g., AFP, SFS
+  isAutomaticallyWithheld: boolean;
   validFrom: Date; // válido desde
   validUntil?: Date; // válido hasta
   createdAt?: Date;
