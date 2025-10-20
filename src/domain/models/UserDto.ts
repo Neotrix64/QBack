@@ -1,4 +1,4 @@
-export interface User{
+export interface UserDto{
     id?: string;
     name: string;
     middleName?: string;
@@ -9,7 +9,9 @@ export interface User{
     monthlyIncome: string,
     cargo?: string,
     transactions?: string[],  // Referencia a transaction
-    plan: string
+    plan: string;
+    Country : string;// con esta propiedad podremos aplicar los impuesto al usuario
+    Type_user : string;// empleado,empresario,freelancer, con esto podemos hacer reportes y aplicar de mejor manera los impuestos
     createdAt?: Date;
     updatedAt?: Date;
     isActive: boolean;

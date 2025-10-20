@@ -11,6 +11,8 @@ export interface UserDocument extends Document {
     cargo?: string,
     transactions?: string[],  // Referencia a transaction
     plan: string
+    Country : string;
+    Type_user : string;
     createdAt?: Date;
     updatedAt?: Date;
     isActive: string,
@@ -27,6 +29,8 @@ const UserSchema: Schema = new Schema({
     cargo: {type: String, required: false, unique: false},
     transactions: [{ type: Types.ObjectId, ref: "Transaction" }], // <--- relación
     plan: {type: String, required: true, unique: false, default: "free"},
+    Country : {type : String, required: true, unique: true},
+    Type_user : {type : String , required : true , unique: true},
     isActive: {type: Boolean, required: false, unique: false, default: true}
 },{
     timestamps: true
