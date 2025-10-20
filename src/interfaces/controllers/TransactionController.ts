@@ -14,7 +14,7 @@ export const createTransaction = async (req: Request, res: Response) =>{
         if(!body.type) res.status(404).json({message: "No type provided"});
         if(!body.category) res.status(404).json({message: "No Category provided"});
 
-        const transactionCreated = TransactionUseCase.crear(body);
+        const transactionCreated = await TransactionUseCase.crear(body);
         return res.status(201).json({message: "Transaction Created", data: transactionCreated})
         
     } catch (error){

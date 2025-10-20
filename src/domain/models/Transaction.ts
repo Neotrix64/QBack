@@ -13,7 +13,7 @@ export interface Transaction {
   recurrent: boolean; //Para saber si la transaccion hecha es recurrente como una paga mensual
   // mi funcion para recurrente es Programar recordatorios automáticos para pagos recurrentes, Generar presupuestos automáticamente considerando gastos e ingresos recurrentes, Detectar patrones financieros del usuario.
   recurrentDate?: Date;
-  isActive: boolean;
+  isActive?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 }

@@ -8,20 +8,6 @@ const mongoRepo = new MongoUserRepository;
 const hasher = new BcryptPasswordHasher();
 const userAppCasouso = new UserApplication(mongoRepo, hasher);
 
-    // name: string;
-    // middleName?: string;
-    // lastName: string;
-    // secondLastName?: string;
-    // email: string;
-    // password: string,
-    // monthlyIncome: string,
-    // cargo?: string,
-    // transactions?: string[],  // Referencia a transaction
-    // plan: string
-    // createdAt?: Date;
-    // updatedAt?: Date;
-    // isActive: string,
-
 export const CreateUser = async (req: Request, res: Response) =>{
     try{
         const body: User = req.body;

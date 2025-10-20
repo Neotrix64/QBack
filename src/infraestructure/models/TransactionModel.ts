@@ -10,15 +10,15 @@ export interface TransactionDocument extends Document{
   typePayment?: string;
   recurrent: boolean;
   recurrentDate?: Date;
-  isActive: boolean;
+  isActive?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 } 
 
 const TransactionSchema: Schema = new Schema({
     userId: {type: Types.ObjectId, required: true},
-    amont: {type: String, required: true},
-    type: {Type: String, required: true},
+    amount: {type: String, required: true},
+    type: {type: String, required: true},
     category: {type: String, required: false},
     description: {type: String, required: false},
     typeIncome: {type: String, required: false},
