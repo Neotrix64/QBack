@@ -9,7 +9,7 @@ export interface UserDocument extends Document {
     password: string,
     monthlyIncome: string,
     cargo?: string,
-    transactions?: string[],  // Referencia a transaction
+    transactions?: string[],
     plan: string
     createdAt?: Date;
     updatedAt?: Date;
@@ -25,7 +25,7 @@ const UserSchema: Schema = new Schema({
     password: {type: String, required: true, unique: false},
     monthlyIncome: {type: String, required: true, unique: false},
     cargo: {type: String, required: false, unique: false},
-    transactions: [{ type: Types.ObjectId, ref: "Transaction" }], // <--- relación
+    transactions: [{ type: Types.ObjectId, ref: "Transaction" }],
     plan: {type: String, required: true, unique: false, default: "free"},
     isActive: {type: Boolean, required: false, unique: false, default: true}
 },{

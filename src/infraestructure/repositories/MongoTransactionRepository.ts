@@ -38,21 +38,6 @@ export class MongoTransactionRepository implements TransactionRepository{
 
     }
 
-//       id?: string; 
-//   userId: string; // Referencia a User
-//   amount: string;
-//   type: 'income' | 'expense';
-//   category: string; //si es income puede ser salary, payment
-//   description?: string;
-//   typeIncome?: string; //Para saber de donde viene el dinero, si 'salario', 'freelancing', 'gift'
-//   typePayment?: string; //Para saber el tipo de pago o en que forma viene el dinero, 'cash', 'creditCard', 'debitCard', 'transferencia', 'Paypal (pago por via digital)'
-//   recurrent: boolean; //Para saber si la transaccion hecha es recurrente como una paga mensual
-//   // mi funcion para recurrente es Programar recordatorios automáticos para pagos recurrentes, Generar presupuestos automáticamente considerando gastos e ingresos recurrentes, Detectar patrones financieros del usuario.
-//   recurrentDate?: Date;
-//   isActive: boolean;
-//   createdAt?: Date;
-//   updatedAt?: Date;
-
       private toDomain(userDoc: any): Transaction {
         return {
           id: userDoc._id?.toString(),

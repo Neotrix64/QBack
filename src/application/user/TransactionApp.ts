@@ -8,4 +8,9 @@ export class TransactionApplication{
             const newTransaction = this.transactionRepo.crear(transaction);
             return newTransaction;
         }
+
+        async obtenerPorId(id: string): Promise<Transaction | null>{
+            const result = this.transactionRepo.obtenerPorId(id);
+            return result;
+        }
 }
