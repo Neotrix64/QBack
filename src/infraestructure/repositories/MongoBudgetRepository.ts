@@ -23,7 +23,7 @@ export class MongoBudgetRepository implements BudgetRepository{
     async obtenerPorId(id: string): Promise<Budget | null>{
         const search = await BudgetModel.findById(id);
         if(!search){
-            throw new Error("non existent budget");
+            throw new Error("Non existent budget");
         }
 
         return search ? this.toDomain(search) : null
@@ -32,7 +32,7 @@ export class MongoBudgetRepository implements BudgetRepository{
         async cambiarEstadoActividad(id: string): Promise<Budget | null>{
         const search = await BudgetModel.findById(id);
         if(!search){
-            throw new Error("non existent budget");
+            throw new Error("Non existent budget");
         }
 
         if(search.isActive === true){

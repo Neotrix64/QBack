@@ -31,7 +31,7 @@ interface Params {
 
 export const getId = async (req: Request<Params>, res: Response) =>{
     try{
-        const {id} = req.params;
+    const {id} = req.params;
     const idObtained = await TransactionUseCase.obtenerPorId(id)
 
     if(!idObtained) return res.status(400).json({message: "No Transaction with that Id has been found"})
