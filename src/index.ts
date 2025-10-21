@@ -1,7 +1,7 @@
 import express from "express";
 import { conectarDB } from "./infraestructure/database/mongoose";
 import "../src/infraestructure/database/mongoose"
-import router from "./interfaces/routes/UserRoutes"
+import router from "./interfaces/routes/Routes";
 
 const app = express();
 const puerto = 3000;

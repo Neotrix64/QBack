@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface BudgetDocument extends Document {
-  userId: string;
+  userId: mongoose.Types.ObjectId;
   income: number;
   needs: number;
   saving: number;
@@ -16,7 +16,7 @@ export interface BudgetDocument extends Document {
 
 const BudgetSchema: Schema<BudgetDocument> = new Schema(
   {
-    userId: { type: String, required: true },
+    userId: { type: Schema.Types.ObjectId, required: true, ref: "user"},
     income: { type: Number, required: true },
     needs: { type: Number, required: true },
     saving: { type: Number, required: true },
@@ -31,4 +31,4 @@ const BudgetSchema: Schema<BudgetDocument> = new Schema(
   }
 );
 
-export default mongoose.model<BudgetDocument>("Budget", BudgetSchema);
+export default mongoose.model<BudgetDocument>("budget", BudgetSchema);

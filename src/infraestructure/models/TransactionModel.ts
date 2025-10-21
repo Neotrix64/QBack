@@ -16,7 +16,7 @@ export interface TransactionDocument extends Document{
 } 
 
 const TransactionSchema: Schema = new Schema({
-    userId: {type: Types.ObjectId, required: true},
+    userId: {type: Types.ObjectId, required: true, ref: "user"},
     amount: {type: String, required: true},
     type: {type: String, required: true},
     category: {type: String, required: false},

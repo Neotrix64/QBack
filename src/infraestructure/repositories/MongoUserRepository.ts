@@ -48,6 +48,7 @@ export class MongoUserRepository implements UserRepository {
       cargo: userDoc.cargo,
       plan: userDoc.plan,
       transactions: userDoc.transactions?.map((t: any) => t.toString()) ?? [],
+      Budget: userDoc.budget?.map((t: any) => t.toString()) ?? [],
       Country : userDoc.Country,
       Type_user : userDoc.Type_user,
       isActive: userDoc.isActive,

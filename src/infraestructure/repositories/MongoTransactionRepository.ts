@@ -1,11 +1,21 @@
 import { TransactionModel } from "../models/TransactionModel";
 import { TransactionRepository } from "../../domain/repositories/TransactionRepository";
 import { Transaction } from "../../domain/models/Transaction";
+import { UserModel } from "../models/UserModel";
 
 export class MongoTransactionRepository implements TransactionRepository{
     async crear(transaction: Transaction): Promise<Transaction>{
+        const idExists = await UserModel.findById(transaction.userId);
+        if(!idExists){
+            throw new Error("non existent user");
+        }
          const created = new TransactionModel(transaction);
          const saved = await created.save();
+
+         const id = (await created).id
+
+         idExists.transactions?.push(id);
+         await idExists.save();
 
          return this.toDomain(saved);
     }

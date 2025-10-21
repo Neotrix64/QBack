@@ -10,6 +10,7 @@ export interface UserDocument extends Document {
     monthlyIncome: string,
     cargo?: string,
     transactions?: string[],
+    budget?: string[],
     plan: string
     Country : string;
     Type_user : string;
@@ -28,6 +29,7 @@ const UserSchema: Schema = new Schema({
     monthlyIncome: {type: String, required: true, unique: false},
     cargo: {type: String, required: false, unique: false},
     transactions: [{ type: Types.ObjectId, ref: "Transaction" }],
+    budget: [{type: Types.ObjectId, ref: "Budget"}],
     plan: {type: String, required: true, unique: false, default: "free"},
     Country : {type : String, required: true, unique: true},
     Type_user : {type : String , required : true , unique: true},
