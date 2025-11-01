@@ -1,9 +1,13 @@
 import { UserModel } from "../models/UserModel";
 import { UserRepository } from "../../domain/repositories/UserRepository";
 import { User } from "../../domain/models/User";
+import { JWTAuthService } from "../adapters/JWTAuthService";
+import {BcryptPasswordHasher} from "../adapters/BcryptPassHasher"
+
+  const authService = new JWTAuthService();
+  const PasswordHasherService = new BcryptPasswordHasher();
 
 export class MongoUserRepository implements UserRepository {
-  
   async crear(user: User): Promise<User> {
     const emailExists = await UserModel.findOne({ email: user.email });
     if (emailExists) {
@@ -13,7 +17,7 @@ export class MongoUserRepository implements UserRepository {
     const created = new UserModel(user);
     const saved = await created.save();
 
-    return this.toDomain(saved); 
+    return this.toDomain(saved);
   }
 
   async obtenerPorId(id: string): Promise<User | null> {
@@ -35,6 +39,26 @@ export class MongoUserRepository implements UserRepository {
     return this.toDomain(updated);
   }
 
+  async logearse(email: string, password: string): Promise<string> {
+    const user = await UserModel.findOne({email: email});
+    if (!user) {
+      throw new Error("Invalid credentials (email)");
+    }
+
+    const isPasswordCorrect = await PasswordHasherService.compare(password, user.password);
+
+    if(!isPasswordCorrect){
+      throw new Error("Invalid credentials (password)");
+    }
+
+    const token = authService.generateToken({
+      id: user.id,
+      email: user.email
+    });
+    return token
+  }
+
+
   private toDomain(userDoc: any): User {
     return {
       id: userDoc._id?.toString(),
@@ -49,8 +73,8 @@ export class MongoUserRepository implements UserRepository {
       plan: userDoc.plan,
       transactions: userDoc.transactions?.map((t: any) => t.toString()) ?? [],
       Budget: userDoc.budget?.map((t: any) => t.toString()) ?? [],
-      Country : userDoc.Country,
-      Type_user : userDoc.Type_user,
+      Country: userDoc.Country,
+      Type_user: userDoc.Type_user,
       isActive: userDoc.isActive,
       createdAt: userDoc.createdAt,
       updatedAt: userDoc.updatedAt,
