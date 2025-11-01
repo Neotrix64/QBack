@@ -8,7 +8,12 @@ export class JWTAuthService {
   private readonly expiresIn: SignOptions["expiresIn"];
 
   constructor() {
-    this.secret = process.env.JWT_SECRET || "HelloWorldDeParteDeGustavoxd";
+    if (!process.env.JWT_SECRET) {
+      throw new Error(
+        "JWT_SECRET is not defined in the environment variables."
+      );
+    }
+    this.secret = process.env.JWT_SECRET;
     this.expiresIn = "1d" as const;
   }
 
