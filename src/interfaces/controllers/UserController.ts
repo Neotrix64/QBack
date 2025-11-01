@@ -37,3 +37,21 @@ export const CreateUser = async (req: Request, res: Response) =>{
       return res.status(500).json({ message });
     }
 }
+
+export const logIn = async (req: Request, res: Response) => {
+  try {
+    const body: User = req.body;
+
+    if(!body.email) return res.status(400).json({message: "no email"});
+    if(!body.password) return res.status(400).json({message: "no password"});
+
+    const token = await userAppCasouso.logearse(body.email, body.password);
+
+    return res.status(200).json({token: token});
+
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Internal server error";
+    return res.status(500).json({ message });
+  }
+};
