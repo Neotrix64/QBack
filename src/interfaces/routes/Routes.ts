@@ -2,6 +2,7 @@ import { Router } from "express";
 import { CreateUser, logIn } from "../controllers/UserController";
 import { createTransaction, getId, changeStatus } from "../controllers/TransactionController";
 import { createBudget, getBudget, changeBudgetStatus } from "../controllers/BudgetController";
+import { createTaxe } from "../controllers/TaxesController";
 
 const router = Router();
 
@@ -15,5 +16,7 @@ router.patch('/transaction/:id', changeStatus)
 router.post('/budget/create', createBudget)
 router.get('/budget/:id', getBudget)
 router.patch('/budget/:id', changeBudgetStatus)
+
+router.post('/taxes/create', createTaxe)
 
 export default router
