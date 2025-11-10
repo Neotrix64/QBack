@@ -5,4 +5,5 @@ export interface UserRepository {
     obtenerPorId(id: string): Promise<User | null>;
     obtenerPorCorreo(email: string): Promise<User | null>;
     cambiarPlan(id: string, plan: string): Promise<User | null>;
+    logearse(email: string, password: string): Promise<string>;
 }

@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { UserApplication } from "../../application/user/User";
+import { UserApplication } from "../../application/User";
 import { MongoUserRepository } from "../../infraestructure/repositories/MongoUserRepository";
 import { User } from "../../domain/models/User";
 import { BcryptPasswordHasher } from "../../infraestructure/adapters/BcryptPassHasher"
@@ -8,48 +8,50 @@ const mongoRepo = new MongoUserRepository;
 const hasher = new BcryptPasswordHasher();
 const userAppCasouso = new UserApplication(mongoRepo, hasher);
 
-    // name: string;
-    // middleName?: string;
-    // lastName: string;
-    // secondLastName?: string;
-    // email: string;
-    // password: string,
-    // monthlyIncome: string,
-    // cargo?: string,
-    // transactions?: string[],  // Referencia a transaction
-    // plan: string
-    // createdAt?: Date;
-    // updatedAt?: Date;
-    // isActive: string,
 
 export const CreateUser = async (req: Request, res: Response) =>{
-    try{
-        const body: User = req.body;
+    try {
+      const body: User = req.body;
 
-        if(!body.name){
-            return res.status(404).json({message: "No Name Provided"});
-        }
+      const requiredFields = {
+            name: "No Name provided",
+            lastName: "No Last Name provided",
+            Type_user: "No Type User provided",
+            email: "No email provided",
+            password: "No password provided",
+            monthlyIncome: "No monthly Income provided",
+          };
+      
+          for (const [field, message] of Object.entries(requiredFields)) {
+            if (!body[field as keyof User]) {
+              return res.status(400).json({ message });
+            }
+          }
 
-        if(!body.lastName){
-            return res.status(404).json({message: "No second name provided"});
-        }
 
-        if(!body.email){
-            return res.status(404).json({message: "No email provided"});
-        }
-
-
-        if(!body.password){
-            return res.status(404).json({message: "No password provided"});
-        }
-
-        if(!body.monthlyIncome){
-            return res.status(404).json({message: "No mensual gain provided"});
-        }
-
-        const userCreated = await userAppCasouso.crear(body);
-        return res.status(201).json({message: "User Created succesfully"});
-    } catch(error){
-        return res.status(500).json({message: error})
+      const userCreated = await userAppCasouso.crear(body);
+      return res.status(201).json({ message: "User Created succesfully" });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Internal server error";
+      return res.status(500).json({ message });
     }
 }
+
+export const logIn = async (req: Request, res: Response) => {
+  try {
+    const body: User = req.body;
+
+    if(!body.email) return res.status(400).json({message: "no email"});
+    if(!body.password) return res.status(400).json({message: "no password"});
+
+    const token = await userAppCasouso.logearse(body.email, body.password);
+
+    return res.status(200).json({token: token});
+
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Internal server error";
+    return res.status(500).json({ message });
+  }
+};

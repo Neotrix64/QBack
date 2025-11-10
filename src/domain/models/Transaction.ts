@@ -5,8 +5,8 @@ export interface Transaction {
   id?: string; 
   userId: string; // Referencia a User
   amount: string;
-  type: 'income' | 'expense';
-  category: string; //si es income puede ser salary, payment
+  type: 'income' | 'expense' |  'inversion';
+  category: string; //si es income puede ser salary, payment, si es gasto puede ser comida , transporte, etc si es inversion seria Acciones, etcAhorro a largo plazo
   description?: string;
   typeIncome?: string; //Para saber de donde viene el dinero, si 'salario', 'freelancing', 'gift'
   typePayment?: string; //Para saber el tipo de pago o en que forma viene el dinero, 'cash', 'creditCard', 'debitCard', 'transferencia', 'Paypal (pago por via digital)'
