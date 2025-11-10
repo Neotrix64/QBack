@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { UserApplication } from "../../application/user/User";
+import { UserApplication } from "../../application/User";
 import { MongoUserRepository } from "../../infraestructure/repositories/MongoUserRepository";
 import { User } from "../../domain/models/User";
 import { BcryptPasswordHasher } from "../../infraestructure/adapters/BcryptPassHasher"

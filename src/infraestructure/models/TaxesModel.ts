@@ -21,7 +21,7 @@ const TaxesSchema: Schema<TaxesDocument> = new Schema(
     exemptAmount: { type: Number, required: false },
     userType: { type: String, required: true },
     isAutomaticallyWithheld: { type: Boolean, required: true },
-    validFrom: { type: Date, required: true },
+    validFrom: { type: Date, required: true, default: Date.now }, //ME HAGO UN REMINDER DE CAMBIAR ESTE DATE
     validUntil: { type: Date, required: false },
     isActive: { type: Boolean, required: false, default: true },
   },

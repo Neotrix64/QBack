@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { Transaction } from "../../domain/models/Transaction";
 import { MongoTransactionRepository } from "../../infraestructure/repositories/MongoTransactionRepository";
-import { TransactionApplication } from "../../application/user/TransactionApp";
+import { TransactionApplication } from "../../application/TransactionApp";
 
 const mongoRepo = new MongoTransactionRepository;
 const TransactionUseCase = new TransactionApplication(mongoRepo);
