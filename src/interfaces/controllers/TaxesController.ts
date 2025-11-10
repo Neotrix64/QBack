@@ -56,7 +56,7 @@ export const getTaxeById = async (req: Request, res: Response) =>{
 
     if(!result) return res.status(400).json({message: "No result has been found with that ID"})
 
-    return res.status(200).json({message: "result"})
+    return res.status(200).json({message: result})
   } catch (error) {
       const message =
         error instanceof Error ? error.message : "Internal server error";
