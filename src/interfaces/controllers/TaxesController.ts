@@ -19,7 +19,7 @@ const taxesUseCase = new TaxesApplication(taxesRepo);
 //   isActive: boolean;
 
 
-export const createTaxe = async (req: Request, res: Response) => {
+export const createTax = async (req: Request, res: Response) => {
   try {
     const body: Taxes = req.body;
     const requiredFields = {
@@ -47,7 +47,7 @@ export const createTaxe = async (req: Request, res: Response) => {
     }
 };
 
-export const getTaxeById = async (req: Request, res: Response) =>{
+export const getTaxById = async (req: Request, res: Response) =>{
   try{
     const {id} = req.params;
     if(!id) return res.status(400).json({message: "ID Not provided"})
@@ -64,7 +64,7 @@ export const getTaxeById = async (req: Request, res: Response) =>{
     }
 }
 
-export const changeTaxeStatus = async (req: Request, res: Response) =>{
+export const changeTaxStatus = async (req: Request, res: Response) =>{
     try{
         const {id} = req.params;
     const idObtained = await taxesUseCase.cambiarEstadoActividad(id)
