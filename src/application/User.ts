@@ -1,7 +1,7 @@
-import { UserModel } from "../../infraestructure/models/UserModel";
-import { UserRepository } from "../../domain/repositories/UserRepository";
-import { IPasswordHasher } from "../../domain/ports/IPasswordHasher";
-import { User } from "../../domain/models/User";
+import { UserModel } from "../infraestructure/models/UserModel";
+import { UserRepository } from "../domain/repositories/UserRepository";
+import { IPasswordHasher } from "../domain/ports/IPasswordHasher";
+import { User } from "../domain/models/User";
 
 export class UserApplication{
     constructor(

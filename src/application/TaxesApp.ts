@@ -1,5 +1,5 @@
-import { Taxes } from "../../domain/models/Taxes";
-import { TaxesRepository } from "../../domain/repositories/TaxesRepository";
+import { Taxes } from "../domain/models/Taxes";
+import { TaxesRepository } from "../domain/repositories/TaxesRepository";
 
 export class TaxesApplication{
     constructor(private readonly taxesRepo: TaxesRepository){}

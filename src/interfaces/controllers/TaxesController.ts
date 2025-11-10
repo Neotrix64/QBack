@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { Taxes } from "../../domain/models/Taxes";
-import { TaxesApplication } from "../../application/user/TaxesApp";
+import { TaxesApplication } from "../../application/TaxesApp";
 import { MongoTaxesRepository } from "../../infraestructure/repositories/MongoTaxesRepository";
 
 const taxesRepo = new MongoTaxesRepository();
@@ -46,3 +46,35 @@ export const createTaxe = async (req: Request, res: Response) => {
       return res.status(500).json({ message });
     }
 };
+
+export const getTaxeById = async (req: Request, res: Response) =>{
+  try{
+    const {id} = req.params;
+    if(!id) return res.status(400).json({message: "ID Not provided"})
+
+    const result = await taxesUseCase.obtenerPorId(id);
+
+    if(!result) return res.status(400).json({message: "No result has been found with that ID"})
+
+    return res.status(200).json({message: "result"})
+  } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Internal server error";
+      return res.status(500).json({ message });
+    }
+}
+
+export const changeTaxeStatus = async (req: Request, res: Response) =>{
+    try{
+        const {id} = req.params;
+    const idObtained = await taxesUseCase.cambiarEstadoActividad(id)
+
+    if(!idObtained) return res.status(400).json({message: "No Transaction with that Id has been found"})
+
+    return res.status(200).json({message: "changed status succesfully", data: idObtained})
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Internal server error";
+      return res.status(500).json({ message });
+    }
+}

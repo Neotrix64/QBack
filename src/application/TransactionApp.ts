@@ -1,5 +1,5 @@
-import { Transaction } from "../../domain/models/Transaction";
-import { TransactionRepository } from "../../domain/repositories/TransactionRepository";
+import { Transaction } from "../domain/models/Transaction";
+import { TransactionRepository } from "../domain/repositories/TransactionRepository";
 
 export class TransactionApplication{
     constructor(private readonly transactionRepo: TransactionRepository){}
