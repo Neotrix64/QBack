@@ -1,0 +1,122 @@
+openapi: 3.0.0
+info:
+  title: QBack — Financial Intelligence API
+  version: 1.0.0
+  description: |
+    QBack is a modern API built with **Hexagonal Architecture** and **Node.js** ecosystem technologies. 
+    It is designed to provide **personalized financial calculations**, including budgets, expense summaries, and country-based tax computations. 
+    Its goal is to serve as a solid and scalable foundation for financial or economic management applications.
+
+servers:
+  - url: https://api.qback.dev/v1
+    description: Production Server
+
+paths:
+  /budgets:
+    post:
+      tags:
+        - Budgets
+      summary: Create a new budget
+      operationId: createBudget
+      requestBody:
+        description: Budget object to be created
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetInput' # <--- CORREGIDO: Debe apuntar solo al esquema
+            # Se ha eliminado el bloque 'example' de aquí para obligar a Redoc a usar el del esquema
+      responses:
+        '201':
+          description: Budget created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "created succesfully"
+        '400':
+          description: Missing required fields or invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Error to Create"
+                
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Internal Error"
+
+components:
+  schemas:
+    BudgetInput:
+      type: object
+      required:
+        - userId
+        - income
+        - needs
+        - saving
+        - leisure
+        - debts
+        - method
+        - month
+      properties:
+        userId:
+          type: string
+          description: The ID of the user the budget belongs to.
+        income:
+          type: number
+          format: float
+          description: Total monthly income.
+        needs:
+          type: number
+          format: float
+          description: Amount allocated to needs.
+        saving:
+          type: number
+          format: float
+          description: Amount allocated to savings.
+        leisure:
+          type: number
+          format: float
+          description: Amount allocated to leisure/wants.
+        debts:
+          type: number
+          format: float
+          description: Amount allocated to debt payments.
+        method:
+          type: number
+          format: integer
+          description: Budgeting method used (e.g., 503020 for 50/30/20 rule).
+        month:
+          type: string
+          format: date-month
+          description: The month the budget applies to.
+        
+
+      # --- ¡LA SOLUCIÓN! EL EJEMPLO DEBE ESTAR AQUÍ EN EL ESQUEMA ---
+      example:
+        userId: "68f68c2fcc5c5d479c0980de"
+        income: 80000
+        needs: 2000
+        saving: 1000
+        leisure: 500
+        debts: 300
+        method: 10
+        month: "october"
+        
+    
+    
+    
