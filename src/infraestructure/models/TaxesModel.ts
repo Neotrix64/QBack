@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface TaxesDocument extends Document {
-
+  countryid?: string;
   name: string; // Ej: "ISR", "AFP", "IVA"
   rate: number; // Ej: 0.15 = 15%
   exemptAmount?: number; // Optional
@@ -16,6 +16,7 @@ export interface TaxesDocument extends Document {
 
 const TaxesSchema: Schema<TaxesDocument> = new Schema(
   {
+    countryid: {type: Schema.Types.ObjectId, required: true, ref: "Country" },
     name: { type: String, required: true },
     rate: { type: Number, required: true },
     exemptAmount: { type: Number, required: false },

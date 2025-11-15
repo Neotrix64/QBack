@@ -23,6 +23,7 @@ export const createTax = async (req: Request, res: Response) => {
   try {
     const body: Taxes = req.body;
     const requiredFields = {
+      countryid: "No countryid provided",
       name: "No Name provided",
       rate: "No Rate provided",
       userType: "No Type User provided",

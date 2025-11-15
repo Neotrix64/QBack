@@ -1,5 +1,6 @@
 export interface Taxes {
   id?: string; 
+  countryid?: string;
   name : string; // Ej: "ISR", "AFP", "IVA"
   rate : number; // Ej: 0.15 = 15%
   exemptAmount?: number; // Optional

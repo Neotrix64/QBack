@@ -3,6 +3,7 @@ import { CreateUser, logIn } from "../controllers/UserController";
 import { createTransaction, getId, changeStatus } from "../controllers/TransactionController";
 import { createBudget, getBudget, changeBudgetStatus } from "../controllers/BudgetController";
 import { createTax, getTaxById, changeTaxStatus } from "../controllers/TaxesController";
+import { createCountry, getCountries, getCountryById, updateCountry } from "../controllers/CountryController";
 
 const router = Router();
 
@@ -20,5 +21,11 @@ router.patch('/budget/:id', changeBudgetStatus)
 router.post('/tax/create', createTax)
 router.get('/tax/:id', getTaxById)
 router.patch('/tax/:id', changeTaxStatus)
+
+router.post('/country/create', createCountry);
+router.get('/country/all', getCountries);
+router.get('/country/:id', getCountryById);
+router.patch('/country/:id', updateCountry);
+
 
 export default router
