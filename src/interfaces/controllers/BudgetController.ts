@@ -57,8 +57,7 @@ export const getBudget = async (req: Request, res: Response) => {
     const { id } = req.params;
     const idObtained = await budgetUseCase.obtenerPorId(id);
 
-    if (!idObtained)
-      return res.status(400).json({ message: "No budget with that Id has been found" });
+    if (!idObtained) return res.status(400).json({ message: "No budget with that Id has been found" });
 
     return res.status(200).json({ data: idObtained });
   } catch (error) {

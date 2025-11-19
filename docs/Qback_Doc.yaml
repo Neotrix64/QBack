@@ -13,6 +13,64 @@ servers:
 
 paths:
   /budgets:
+    /budget/{id}:
+    get:
+      tags:
+        - Budgets
+      summary: Get a budget by ID
+      operationId: getBudgetById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the budget to retrieve.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Budget retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetResponse'
+              example:
+                data:
+                  id: "68f6efd448efcee60e157ace"
+                  userId: "68f68c2fcc5c5d479c0980de"
+                  income: 80000
+                  needs: 2000
+                  saving: 1000
+                  leisure: 500
+                  debts: 300
+                  method: 10
+                  month: "october"
+                  isActive: true
+                  createdAt: "2025-10-21T02:28:36.184Z"
+                  updatedAt: "2025-10-21T02:28:36.184Z"
+
+        '404':
+          description: Budget not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "No budget with that Id has been found"
+
+        '500':
+          description: Internal server error due to invalid ID or database failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Cast to ObjectId failed for value \"68f6efd448efcee60e157acgrko\" (type string) at path \"_id\" for model \"budget\""
     post:
       tags:
         - Budgets
@@ -61,6 +119,7 @@ paths:
 
 components:
   schemas:
+  # POST
     BudgetInput:
       type: object
       required:
@@ -116,6 +175,48 @@ components:
         debts: 300
         method: 10
         month: "october"
+
+        #GET
+
+  BudgetResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+            userId:
+              type: string
+            income:
+              type: number
+              format: float
+            needs:
+              type: number
+              format: float
+            saving:
+              type: number
+              format: float
+            leisure:
+              type: number
+              format: float
+            debts:
+              type: number
+              format: float
+            method:
+              type: number
+            month:
+              type: string
+            isActive:
+              type: boolean
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+
+        
         
     
     
