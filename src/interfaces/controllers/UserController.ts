@@ -30,7 +30,13 @@ export const CreateUser = async (req: Request, res: Response) =>{
 
 
       const userCreated = await userAppCasouso.crear(body);
-      return res.status(201).json({ message: "User Created succesfully" });
+      const payload = {
+        id: userCreated.id,
+        name: userCreated.name,
+        lastName: userCreated.lastName,
+        plan: userCreated.plan
+      }
+      return res.status(201).json({ data: payload });
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Internal server error";

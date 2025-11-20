@@ -21,7 +21,7 @@ export class MongoBudgetRepository implements BudgetRepository{
     }
 
     async obtenerPorId(id: string): Promise<Budget | null>{
-        const search = await BudgetModel.findById(id);
+        const search = await BudgetModel.findById(id); //Iba a aplicar populate pero lo hare cuando tengamos el desarrollo en front ya
         if(!search){
             throw new Error("Non existent budget");
         }
