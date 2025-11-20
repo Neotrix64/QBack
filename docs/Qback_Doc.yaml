@@ -18,6 +18,405 @@ servers:
 
 
 paths:
+  /tax/{id}:
+    get:
+      tags:
+        - Taxes
+      summary: Get tax rule by ID
+      operationId: getTaxById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the tax to retrieve
+          schema:
+            type: string
+
+      responses:
+        "200":
+          description: Tax retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    $ref: "#/components/schemas/Tax"
+              example:
+                message:
+                  _id: "690f52dfc656a66fe0a08fba"
+                  name: "ISR"
+                  rate: 0.15
+                  userType: "employee"
+                  isAutomaticallyWithheld: true
+                  isActive: true
+                  validFrom: "2025-11-08T14:25:35.235Z"
+                  createdAt: "2025-11-08T14:25:35.244Z"
+                  updatedAt: "2025-11-08T14:25:35.244Z"
+                  __v: 0
+
+        "404":
+          description: Tax not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Id Non existent"
+
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Internal server error"
+
+    patch:
+      tags:
+        - Taxes
+      summary: Change status (isActive) of a tax rule
+      operationId: changeStatusTax
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the tax rule to update.
+          schema:
+            type: string
+
+      responses:
+        "200":
+          description: Tax status changed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Tax"
+              example:
+                message: "changed status succesfully"
+                data:
+                  _id: "69138491a0867cd87a79a2e7"
+                  countryid: "691356e59737bd00ce8c0f28"
+                  name: "ISR"
+                  rate: 0.15
+                  userType: "employee"
+                  isAutomaticallyWithheld: true
+                  isActive: false
+                  validFrom: "2025-11-11T18:46:41.827Z"
+                  createdAt: "2025-11-11T18:46:41.829Z"
+                  updatedAt: "2025-11-11T18:46:41.829Z"
+                  __v: 0
+
+        "404":
+          description: Tax not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Id Non existent"
+
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Internal server error"
+
+
+  /tax/create:
+    post:
+      tags:
+        - Taxes
+      summary: Create a new tax rule
+      operationId: createTax
+      requestBody:
+        required: true
+        description: Tax object to be created
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaxInput"
+            example:
+              countryid: "691356e59737bd00ce8c0f28"
+              name: "ISR"
+              rate: 0.15
+              userType: "employee"
+              isAutomaticallyWithheld: true
+
+      responses:
+        "201":
+          description: Tax created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Tax"
+              example:
+                message: "Taxe Created"
+                data:
+                  countryid: "691356e59737bd00ce8c0f28"
+                  name: "ISR"
+                  rate: 0.15
+                  userType: "employee"
+                  isAutomaticallyWithheld: true
+                  isActive: true
+                  _id: "69138491a0867cd87a79a2e7"
+                  validFrom: "2025-11-11T18:46:41.827Z"
+                  createdAt: "2025-11-11T18:46:41.829Z"
+                  updatedAt: "2025-11-11T18:46:41.829Z"
+                  __v: 0
+
+        "400":
+          description: Missing required fields
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              examples:
+                missingName:
+                  value: { message: "No Name provided" }
+                missingRate:
+                  value: { message: "No Rate provided" }
+                missingUserType:
+                  value: { message: "No Type User provided" }
+                missingWithheld:
+                  value: { message: "No true or false provided for automatically with held" }
+
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Internal server error"
+
+ 
+
+#TRANSACTION
+
+  /transaction/create:
+    post:
+      tags:
+        - Transactions
+      summary: Create a new transaction
+      operationId: createTransaction
+      requestBody:
+        required: true
+        description: Transaction object to be created
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+            example:
+              userId: "68f68c2fcc5c5d479c0980de"
+              amount: 30000
+              type: "expense"
+              category: "payment"
+              description: "Pago de mantenimiento"
+              typePayment: "cash"
+
+      responses:
+        "201":
+          description: Transaction created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Transaction"
+              example:
+                message: "Transaction Created"
+                data:
+                  id: "691e835f0a116c89d0be1026"
+                  userId: "68f68c2fcc5c5d479c0980de"
+                  type: "expense"
+                  category: "payment"
+                  description: "Pago de mantenimiento"
+                  typePayment: "cash"
+                  recurrent: false
+                  isActive: true
+                  createdAt: "2025-11-20T02:56:31.799Z"
+                  updatedAt: "2025-11-20T02:56:31.799Z"
+
+        "400":
+          description: Missing required fields
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              examples:
+                missingUserId:
+                  value: { message: "No userId provided" }
+                missingAmount:
+                  value: { message: "No amount provided" }
+                missingType:
+                  value: { message: "No type provided" }
+                missingCategory:
+                  value: { message: "No category provided" }
+
+        "500":
+          description: Unexpected server error / non existent user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "non existent user"
+
+# TRANSACTION GET
+
+  /transaction/{id}:
+    get:
+      tags:
+        - Transactions
+      summary: Get transaction by ID
+      operationId: getTransactionById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the transaction to retrieve
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Transaction retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Transaction"
+              example:
+                data:
+                  id: "68f674473447d731dfbd7316"
+                  userId: "68f66d852210cc86ce09aa09"
+                  type: "expense"
+                  category: "payment"
+                  description: "Pago de componente para pc"
+                  typePayment: "cash"
+                  recurrent: false
+                  isActive: false
+                  createdAt: "2025-10-20T17:41:27.519Z"
+                  updatedAt: "2025-10-20T19:13:24.855Z"
+
+        "404":
+          description: Transaction not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "This ID doesn't exists"
+
+        "500":
+          description: Internal server error
+
+
+    #TRANSACTION PATCH
+
+    patch:
+      tags:
+        - Transactions
+      summary: Change status of a transaction
+      operationId: changeTransactionStatus
+      description: Toggles the `isActive` status of the transaction between true and false.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the transaction to update
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Status changed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Transaction"
+              example:
+                message: "changed status succesfully"
+                data:
+                  id: "68f674473447d731dfbd7316"
+                  userId: "68f66d852210cc86ce09aa09"
+                  type: "expense"
+                  category: "payment"
+                  description: "Pago de componente para pc"
+                  typePayment: "cash"
+                  recurrent: false
+                  isActive: false
+                  createdAt: "2025-10-20T17:41:27.519Z"
+                  updatedAt: "2025-11-20T03:11:34.761Z"
+
+        "404":
+          description: Transaction not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "This ID doesn't exists"
+
+        "500":
+          description: Internal server error
+
+
+  # PROFILE
+
   /profile/log:
     post:
       tags:
@@ -285,8 +684,72 @@ paths:
                 message: "Unexpected database error"
 
 
+
+# COMPONENTS
+
+
 components:
   schemas:
+    #TRANSACTION
+    TransactionInput:
+      type: object
+      required:
+        - userId
+        - amount
+        - type
+        - category
+      properties:
+        userId:
+          type: string
+        amount:
+          type: number
+        type:
+          type: string
+          description: Transaction type (income or expense)
+        category:
+          type: string
+        description:
+          type: string
+        typePayment:
+          type: string
+      example:
+        userId: "68f68c2fcc5c5d479c0980de"
+        amount: 30000
+        type: "expense"
+        category: "payment"
+        description: "Pago de mantenimiento"
+        typePayment: "cash"
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        type:
+          type: string
+          description: Type of transaction (income or expense)
+        category:
+          type: string
+        description:
+          type: string
+        typePayment:
+          type: string
+          description: Payment method (cash, card, transfer, etc.)
+        recurrent:
+          type: boolean
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+
+  #USER
     UserInput:
       type: object
       required:
