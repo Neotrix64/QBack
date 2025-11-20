@@ -7,142 +7,176 @@ info:
     It provides personalized financial calculations, budgets, tax computations, and more.
 
 tags:
+  - name: Countries
+    description: Country operations such as register new country, update it or get any
   - name: Users
-    description: User management endpoints create, login, and profile operations.
+    description: User management endpoints create, login, and profile operations
   - name: Budgets
-    description: Budget operations such as creation, retrieval, status update and summary.
+    description: Budget operations such as creation, retrieval, status update and summary
+  - name: Taxes
+    description: Tax rule management and retrieval operations
+  - name: Transactions
+    description: Transaction operations including creation, retrieval, and status management
 
 servers:
   - url: http://localhost:3000/api
     description: Local Development
 
+security:
+  - bearerAuth: []
 
 paths:
-  /tax/{id}:
-    get:
+  /country/create:
+    post:
       tags:
-        - Taxes
-      summary: Get tax rule by ID
-      operationId: getTaxById
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: The ID of the tax to retrieve
-          schema:
-            type: string
-
+        - Countries
+      summary: Create a new country
+      operationId: createCountry
+      security: []
+      requestBody:
+        required: true
+        description: Country object to be created
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CountryInput"
+            example:
+              countryid: "0"
+              name: "United States Of America"
+              iSO_Code: "US"
+              coin: "USD"
       responses:
-        "200":
-          description: Tax retrieved successfully
+        "201":
+          description: Country created successfully
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  message:
-                    $ref: "#/components/schemas/Tax"
-              example:
-                message:
-                  _id: "690f52dfc656a66fe0a08fba"
-                  name: "ISR"
-                  rate: 0.15
-                  userType: "employee"
-                  isAutomaticallyWithheld: true
-                  isActive: true
-                  validFrom: "2025-11-08T14:25:35.235Z"
-                  createdAt: "2025-11-08T14:25:35.244Z"
-                  updatedAt: "2025-11-08T14:25:35.244Z"
-                  __v: 0
-
-        "404":
-          description: Tax not found
+                  data:
+                    $ref: "#/components/schemas/Country"
+        "400":
+          description: Missing required fields
           content:
             application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-              example:
-                message: "Id Non existent"
-
+              examples:
+                missingName:
+                  value: 
+                    message: "No name provided"
+                missingISO:
+                  value: 
+                    message: "No iSO_Code provided"
+                missingCoin:
+                  value: 
+                    message: "No coin provided"
         "500":
           description: Internal server error
           content:
             application/json:
+              example:
+                message: "Internal server error"
+
+  /country/all:
+    get:
+      tags:
+        - Countries
+      summary: Get all countries
+      operationId: getAllCountries
+      security: []
+      responses:
+        "200":
+          description: List of countries retrieved successfully
+          content:
+            application/json:
               schema:
-                type: object
-                properties:
-                  message:
-                    type: string
+                type: array
+                items:
+                  $ref: "#/components/schemas/Country"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              example:
+                message: "Internal server error"
+
+  /country/{id}:
+    get:
+      tags:
+        - Countries
+      summary: Get country by ID
+      operationId: getCountryById
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the country to retrieve
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Country retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Country"
+        "404":
+          description: Country not found
+          content:
+            application/json:
+              example:
+                message: "Id Non existent"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
               example:
                 message: "Internal server error"
 
     patch:
       tags:
-        - Taxes
-      summary: Change status (isActive) of a tax rule
-      operationId: changeStatusTax
+        - Countries
+      summary: Update country fields
+      operationId: updateCountry
       parameters:
         - name: id
           in: path
           required: true
-          description: The ID of the tax rule to update.
+          description: ID of the country to update
           schema:
             type: string
-
+      requestBody:
+        required: true
+        description: Fields to update
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CountryInput"
       responses:
         "200":
-          description: Tax status changed successfully
+          description: Country updated successfully
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                  data:
-                    $ref: "#/components/schemas/Tax"
+                $ref: "#/components/schemas/Country"
+        "400":
+          description: No update data provided
+          content:
+            application/json:
               example:
-                message: "changed status succesfully"
-                data:
-                  _id: "69138491a0867cd87a79a2e7"
-                  countryid: "691356e59737bd00ce8c0f28"
-                  name: "ISR"
-                  rate: 0.15
-                  userType: "employee"
-                  isAutomaticallyWithheld: true
-                  isActive: false
-                  validFrom: "2025-11-11T18:46:41.827Z"
-                  createdAt: "2025-11-11T18:46:41.829Z"
-                  updatedAt: "2025-11-11T18:46:41.829Z"
-                  __v: 0
-
+                message: "No update data provided"
         "404":
-          description: Tax not found
+          description: Country not found
           content:
             application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
               example:
                 message: "Id Non existent"
-
         "500":
           description: Internal server error
           content:
             application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
               example:
                 message: "Internal server error"
-
 
   /tax/create:
     post:
@@ -157,13 +191,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/TaxInput"
-            example:
-              countryid: "691356e59737bd00ce8c0f28"
-              name: "ISR"
-              rate: 0.15
-              userType: "employee"
-              isAutomaticallyWithheld: true
-
       responses:
         "201":
           description: Tax created successfully
@@ -176,21 +203,6 @@ paths:
                     type: string
                   data:
                     $ref: "#/components/schemas/Tax"
-              example:
-                message: "Taxe Created"
-                data:
-                  countryid: "691356e59737bd00ce8c0f28"
-                  name: "ISR"
-                  rate: 0.15
-                  userType: "employee"
-                  isAutomaticallyWithheld: true
-                  isActive: true
-                  _id: "69138491a0867cd87a79a2e7"
-                  validFrom: "2025-11-11T18:46:41.827Z"
-                  createdAt: "2025-11-11T18:46:41.829Z"
-                  updatedAt: "2025-11-11T18:46:41.829Z"
-                  __v: 0
-
         "400":
           description: Missing required fields
           content:
@@ -202,14 +214,11 @@ paths:
                     type: string
               examples:
                 missingName:
-                  value: { message: "No Name provided" }
+                  value: 
+                    message: "No Name provided"
                 missingRate:
-                  value: { message: "No Rate provided" }
-                missingUserType:
-                  value: { message: "No Type User provided" }
-                missingWithheld:
-                  value: { message: "No true or false provided for automatically with held" }
-
+                  value: 
+                    message: "No Rate provided"
         "500":
           description: Internal server error
           content:
@@ -219,12 +228,91 @@ paths:
                 properties:
                   message:
                     type: string
-              example:
-                message: "Internal server error"
 
- 
+  /tax/{id}:
+    get:
+      tags:
+        - Taxes
+      summary: Get tax rule by ID
+      operationId: getTaxById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the tax to retrieve
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tax retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    $ref: "#/components/schemas/Tax"
+        "404":
+          description: Tax not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
 
-#TRANSACTION
+    patch:
+      tags:
+        - Taxes
+      summary: Change status (isActive) of a tax rule
+      operationId: changeStatusTax
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the tax rule to update
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tax status changed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Tax"
+        "404":
+          description: Tax not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
 
   /transaction/create:
     post:
@@ -239,14 +327,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/TransactionInput"
-            example:
-              userId: "68f68c2fcc5c5d479c0980de"
-              amount: 30000
-              type: "expense"
-              category: "payment"
-              description: "Pago de mantenimiento"
-              typePayment: "cash"
-
       responses:
         "201":
           description: Transaction created successfully
@@ -259,20 +339,6 @@ paths:
                     type: string
                   data:
                     $ref: "#/components/schemas/Transaction"
-              example:
-                message: "Transaction Created"
-                data:
-                  id: "691e835f0a116c89d0be1026"
-                  userId: "68f68c2fcc5c5d479c0980de"
-                  type: "expense"
-                  category: "payment"
-                  description: "Pago de mantenimiento"
-                  typePayment: "cash"
-                  recurrent: false
-                  isActive: true
-                  createdAt: "2025-11-20T02:56:31.799Z"
-                  updatedAt: "2025-11-20T02:56:31.799Z"
-
         "400":
           description: Missing required fields
           content:
@@ -282,16 +348,6 @@ paths:
                 properties:
                   message:
                     type: string
-              examples:
-                missingUserId:
-                  value: { message: "No userId provided" }
-                missingAmount:
-                  value: { message: "No amount provided" }
-                missingType:
-                  value: { message: "No type provided" }
-                missingCategory:
-                  value: { message: "No category provided" }
-
         "500":
           description: Unexpected server error / non existent user
           content:
@@ -301,10 +357,6 @@ paths:
                 properties:
                   message:
                     type: string
-              example:
-                message: "non existent user"
-
-# TRANSACTION GET
 
   /transaction/{id}:
     get:
@@ -329,19 +381,6 @@ paths:
                 properties:
                   data:
                     $ref: "#/components/schemas/Transaction"
-              example:
-                data:
-                  id: "68f674473447d731dfbd7316"
-                  userId: "68f66d852210cc86ce09aa09"
-                  type: "expense"
-                  category: "payment"
-                  description: "Pago de componente para pc"
-                  typePayment: "cash"
-                  recurrent: false
-                  isActive: false
-                  createdAt: "2025-10-20T17:41:27.519Z"
-                  updatedAt: "2025-10-20T19:13:24.855Z"
-
         "404":
           description: Transaction not found
           content:
@@ -351,21 +390,22 @@ paths:
                 properties:
                   message:
                     type: string
-              example:
-                message: "This ID doesn't exists"
-
         "500":
           description: Internal server error
-
-
-    #TRANSACTION PATCH
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
 
     patch:
       tags:
         - Transactions
       summary: Change status of a transaction
       operationId: changeTransactionStatus
-      description: Toggles the `isActive` status of the transaction between true and false.
+      description: Toggles the isActive status of the transaction between true and false
       parameters:
         - name: id
           in: path
@@ -385,20 +425,6 @@ paths:
                     type: string
                   data:
                     $ref: "#/components/schemas/Transaction"
-              example:
-                message: "changed status succesfully"
-                data:
-                  id: "68f674473447d731dfbd7316"
-                  userId: "68f66d852210cc86ce09aa09"
-                  type: "expense"
-                  category: "payment"
-                  description: "Pago de componente para pc"
-                  typePayment: "cash"
-                  recurrent: false
-                  isActive: false
-                  createdAt: "2025-10-20T17:41:27.519Z"
-                  updatedAt: "2025-11-20T03:11:34.761Z"
-
         "404":
           description: Transaction not found
           content:
@@ -408,14 +434,15 @@ paths:
                 properties:
                   message:
                     type: string
-              example:
-                message: "This ID doesn't exists"
-
         "500":
           description: Internal server error
-
-
-  # PROFILE
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
 
   /profile/log:
     post:
@@ -423,6 +450,7 @@ paths:
         - Users
       summary: Login user
       operationId: loginUser
+      security: []
       requestBody:
         required: true
         description: User login credentials
@@ -437,11 +465,9 @@ paths:
                 email:
                   type: string
                   format: email
-                  example: starlord31@gmail
                 password:
                   type: string
                   format: password
-                  example: prueba
       responses:
         "200":
           description: Login successful — JWT token returned
@@ -453,9 +479,6 @@ paths:
                   payload:
                     type: string
                     description: JWT authentication token
-              example:
-                payload: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZjY4YzJmY2M1YzVkNDc5YzA5ODBkZSIsImVtYWlsIjoic3RhcmxvcmQzMUBnbWFpbCIsImlhdCI6MTc2MTY1MTkyOCwiZXhwIjoxNzYxNzM4MzI4fQ.7icYlIdbzVR5BsYzhKMfmDvp2soEJooRS_SXhd5GppM"
-
         "401":
           description: Invalid credentials
           content:
@@ -465,16 +488,6 @@ paths:
                 properties:
                   message:
                     type: string
-              examples:
-                invalidEmail:
-                  summary: Wrong email
-                  value:
-                    message: "Invalid credentials (email)"
-                invalidPassword:
-                  summary: Wrong password
-                  value:
-                    message: "Invalid credentials (password)"
-
         "500":
           description: Internal server error
           content:
@@ -484,8 +497,6 @@ paths:
                 properties:
                   message:
                     type: string
-              example:
-                message: "Unexpected server error"
 
   /profile/create:
     post:
@@ -493,6 +504,7 @@ paths:
         - Users
       summary: Create a new user
       operationId: createUser
+      security: []
       requestBody:
         required: true
         description: User object to be created
@@ -519,13 +531,6 @@ paths:
                         type: string
                       plan:
                         type: string
-              example:
-                data:
-                  id: "691e66f4669c85299ca370d2"
-                  name: "Gustavo"
-                  lastName: "Ramirez"
-                  plan: "premium"
-
         "400":
           description: Missing required fields
           content:
@@ -535,9 +540,6 @@ paths:
                 properties:
                   message:
                     type: string
-              example:
-                message: "No email provided"
-
         "500":
           description: Internal server error
           content:
@@ -547,10 +549,6 @@ paths:
                 properties:
                   message:
                     type: string
-              example:
-                message: "internal server error"
-
-
 
   /budget/{id}:
     get:
@@ -564,7 +562,7 @@ paths:
           required: true
           schema:
             type: string
-          description: The ID of the budget to retrieve.
+          description: The ID of the budget to retrieve
       responses:
         "200":
           description: Budget retrieved successfully
@@ -574,8 +572,60 @@ paths:
                 $ref: "#/components/schemas/BudgetResponse"
         "404":
           description: Budget not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
         "500":
           description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+    patch:
+      tags:
+        - Budgets
+      summary: Change the active status of a budget
+      operationId: changeBudgetStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the budget whose status will be changed
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Budget status changed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetStatusResponse"
+        "400":
+          description: No budget found with that ID
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
 
   /budgets:
     post:
@@ -600,8 +650,6 @@ paths:
                 properties:
                   message:
                     type: string
-                    example: "created succesfully"
-
         "400":
           description: Missing required fields or invalid input
           content:
@@ -611,8 +659,6 @@ paths:
                 properties:
                   message:
                     type: string
-                    example: "Error to Create"
-
         "500":
           description: Internal Server Error
           content:
@@ -622,75 +668,144 @@ paths:
                 properties:
                   message:
                     type: string
-                    example: "Internal Error"
-
-    patch:
-      tags:
-        - Budgets
-      summary: Change the active status of a budget
-      operationId: changeBudgetStatus
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: The ID of the budget whose status will be changed
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Budget status changed successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BudgetStatusResponse"
-              example:
-                message: "changed status succesfully"
-                data:
-                  id: "68f6f49f141466a1a607ba81"
-                  userId: "68f68c2fcc5c5d479c0980de"
-                  income: 80000
-                  needs: 2000
-                  saving: 1000
-                  leisure: 500
-                  debts: 300
-                  method: 10
-                  month: "october"
-                  isActive: false
-                  createdAt: "2025-10-21T02:49:03.049Z"
-                  updatedAt: "2025-11-19T19:51:24.228Z"
-
-        "400":
-          description: No budget found with that ID
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-              example:
-                message: "No budget with that Id has been found"
-
-        "500":
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-              example:
-                message: "Unexpected database error"
-
-
-
-# COMPONENTS
-
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token obtained from /profile/log endpoint
+
   schemas:
-    #TRANSACTION
+    CountryInput:
+      type: object
+      required:
+        - name
+        - iSO_Code
+        - coin
+      properties:
+        countryid:
+          type: string
+          description: Custom identifier for the country
+        name:
+          type: string
+          description: Full name of the country
+          minLength: 1
+        iSO_Code:
+          type: string
+          description: ISO 3166-1 alpha-2 country code
+          pattern: '^[A-Z]{2}$'
+        coin:
+          type: string
+          description: Currency code (ISO 4217)
+          pattern: '^[A-Z]{3}$'
+
+    Country:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: MongoDB document ID
+        countryid:
+          type: string
+          description: Custom identifier for the country
+        name:
+          type: string
+          description: Full name of the country
+        iSO_Code:
+          type: string
+          description: ISO country code
+        coin:
+          type: string
+          description: Currency code
+        taxes:
+          type: array
+          items:
+            type: string
+          description: Array of tax IDs associated with this country
+        isActive:
+          type: boolean
+          description: Whether the country is currently active
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        __v:
+          type: integer
+          description: MongoDB version key
+
+    TaxInput:
+      type: object
+      required:
+        - countryid
+        - name
+        - rate
+        - userType
+        - isAutomaticallyWithheld
+      properties:
+        countryid:
+          type: string
+          description: ID of the country this tax belongs to
+        name:
+          type: string
+          description: Name of the tax
+          minLength: 1
+        rate:
+          type: number
+          format: float
+          description: Tax rate as a decimal (0.15 = 15%)
+          minimum: 0
+          maximum: 1
+        userType:
+          type: string
+          description: Type of user this tax applies to
+          enum: [employee, freelancer, business, individual]
+        isAutomaticallyWithheld:
+          type: boolean
+          description: Whether this tax is automatically withheld
+
+    Tax:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: MongoDB document ID
+        countryid:
+          type: string
+          description: ID of the country this tax belongs to
+        name:
+          type: string
+          description: Name of the tax
+        rate:
+          type: number
+          format: float
+          description: Tax rate as a decimal
+        userType:
+          type: string
+          description: Type of user this tax applies to
+        isAutomaticallyWithheld:
+          type: boolean
+          description: Whether this tax is automatically withheld
+        isActive:
+          type: boolean
+          description: Whether the tax is currently active
+        validFrom:
+          type: string
+          format: date-time
+          description: Date from which this tax is valid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        __v:
+          type: integer
+          description: MongoDB version key
+
     TransactionInput:
       type: object
       required:
@@ -701,46 +816,56 @@ components:
       properties:
         userId:
           type: string
+          description: ID of the user who owns this transaction
         amount:
           type: number
+          format: float
+          description: Transaction amount
+          minimum: 0
         type:
           type: string
-          description: Transaction type (income or expense)
+          description: Transaction type
+          enum: [income, expense]
         category:
           type: string
+          description: Category of the transaction
+          minLength: 1
         description:
           type: string
+          description: Optional description of the transaction
         typePayment:
           type: string
-      example:
-        userId: "68f68c2fcc5c5d479c0980de"
-        amount: 30000
-        type: "expense"
-        category: "payment"
-        description: "Pago de mantenimiento"
-        typePayment: "cash"
+          description: Payment method used
+          enum: [cash, card, transfer, check, other]
 
     Transaction:
       type: object
       properties:
         id:
           type: string
+          description: Transaction ID
         userId:
           type: string
+          description: ID of the user who owns this transaction
         type:
           type: string
-          description: Type of transaction (income or expense)
+          description: Type of transaction
+          enum: [income, expense]
         category:
           type: string
+          description: Category of the transaction
         description:
           type: string
+          description: Description of the transaction
         typePayment:
           type: string
-          description: Payment method (cash, card, transfer, etc.)
+          description: Payment method
         recurrent:
           type: boolean
+          description: Whether this is a recurring transaction
         isActive:
           type: boolean
+          description: Whether the transaction is active
         createdAt:
           type: string
           format: date-time
@@ -748,8 +873,6 @@ components:
           type: string
           format: date-time
 
-
-  #USER
     UserInput:
       type: object
       required:
@@ -763,42 +886,30 @@ components:
         name:
           type: string
           description: First name of the user
-          example: John
+          minLength: 1
         lastName:
           type: string
           description: Last name of the user
-          example: Doe
+          minLength: 1
         Type_user:
           type: string
-          description: Type of user (e.g., 'standard', 'admin')
-          example: standard
+          description: Type of user
+          enum: [standard, admin, premium]
         email:
           type: string
           format: email
-          description: User email
-          example: johndoe@example.com
+          description: User email address
         password:
           type: string
           format: password
-          description: User password (raw)
-          example: mySecurePassword123
+          description: User password
+          minLength: 6
         monthlyIncome:
           type: number
+          format: float
           description: Monthly income of the user
-          example: 80000
+          minimum: 0
 
-      example:
-        name: "John"
-        lastName: "Doe"
-        Type_user: "standard"
-        email: "johndoe@example.com"
-        password: "mySecurePassword123"
-        monthlyIncome: 80000
-
-
-    # ============================
-    # POST - BudgetInput
-    # ============================
     BudgetInput:
       type: object
       required:
@@ -813,73 +924,96 @@ components:
       properties:
         userId:
           type: string
-          description: The ID of the user the budget belongs to.
+          description: The ID of the user the budget belongs to
         income:
           type: number
+          format: float
+          description: Total monthly income
+          minimum: 0
         needs:
           type: number
+          format: float
+          description: Budget allocated for needs
+          minimum: 0
         saving:
           type: number
+          format: float
+          description: Budget allocated for savings
+          minimum: 0
         leisure:
           type: number
+          format: float
+          description: Budget allocated for leisure
+          minimum: 0
         debts:
           type: number
+          format: float
+          description: Budget allocated for debts
+          minimum: 0
         method:
           type: number
-          description: Budgeting method used (e.g., 503020 for 50/30/20 rule).
+          description: Budgeting method code
+          enum: [10, 503020, 703020, 602020]
         month:
           type: string
+          description: Month this budget applies to
 
-      example:
-        userId: "68f68c2fcc5c5d479c0980de"
-        income: 80000
-        needs: 2000
-        saving: 1000
-        leisure: 500
-        debts: 300
-        method: 10
-        month: "october"
-
-
-    # ============================
-    # GET - BudgetResponse
-    # ============================
-    BudgetResponse:
-      type: object
-      properties:
-        data:
-          $ref: "#/components/schemas/Budget"
-
-
-    # ============================
-    # Shared Budget Schema
-    # ============================
     Budget:
       type: object
       properties:
         id:
           type: string
+          description: Budget ID
         userId:
           type: string
+          description: ID of the user who owns this budget
         income:
           type: number
+          format: float
+          description: Total monthly income
         needs:
           type: number
+          format: float
+          description: Budget allocated for needs
         saving:
           type: number
+          format: float
+          description: Budget allocated for savings
         leisure:
           type: number
+          format: float
+          description: Budget allocated for leisure
         debts:
           type: number
+          format: float
+          description: Budget allocated for debts
         method:
           type: number
+          description: Budgeting method used
         month:
           type: string
+          description: Month this budget applies to
         isActive:
           type: boolean
+          description: Whether this budget is currently active
         createdAt:
           type: string
           format: date-time
         updatedAt:
           type: string
           format: date-time
+
+    BudgetResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/Budget"
+
+    BudgetStatusResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Status message
+        data:
+          $ref: "#/components/schemas/Budget"
