@@ -4,16 +4,156 @@ info:
   version: 1.0.0
   description: |
     QBack is a modern API built with **Hexagonal Architecture** and **Node.js** ecosystem technologies. 
-    It is designed to provide **personalized financial calculations**, including budgets, expense summaries, and country-based tax computations. 
-    Its goal is to serve as a solid and scalable foundation for financial or economic management applications.
+    It provides personalized financial calculations, budgets, tax computations, and more.
+
+tags:
+  - name: Users
+    description: User management endpoints create, login, and profile operations.
+  - name: Budgets
+    description: Budget operations such as creation, retrieval, status update and summary.
 
 servers:
-  - url: https://api.qback.dev/v1
-    description: Production Server
+  - url: http://localhost:3000/api
+    description: Local Development
+
 
 paths:
-  /budgets:
-    /budget/{id}:
+  /profile/log:
+    post:
+      tags:
+        - Users
+      summary: Login user
+      operationId: loginUser
+      requestBody:
+        required: true
+        description: User login credentials
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: starlord31@gmail
+                password:
+                  type: string
+                  format: password
+                  example: prueba
+      responses:
+        "200":
+          description: Login successful — JWT token returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  payload:
+                    type: string
+                    description: JWT authentication token
+              example:
+                payload: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZjY4YzJmY2M1YzVkNDc5YzA5ODBkZSIsImVtYWlsIjoic3RhcmxvcmQzMUBnbWFpbCIsImlhdCI6MTc2MTY1MTkyOCwiZXhwIjoxNzYxNzM4MzI4fQ.7icYlIdbzVR5BsYzhKMfmDvp2soEJooRS_SXhd5GppM"
+
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              examples:
+                invalidEmail:
+                  summary: Wrong email
+                  value:
+                    message: "Invalid credentials (email)"
+                invalidPassword:
+                  summary: Wrong password
+                  value:
+                    message: "Invalid credentials (password)"
+
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Unexpected server error"
+
+  /profile/create:
+    post:
+      tags:
+        - Users
+      summary: Create a new user
+      operationId: createUser
+      requestBody:
+        required: true
+        description: User object to be created
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      name:
+                        type: string
+                      lastName:
+                        type: string
+                      plan:
+                        type: string
+              example:
+                data:
+                  id: "691e66f4669c85299ca370d2"
+                  name: "Gustavo"
+                  lastName: "Ramirez"
+                  plan: "premium"
+
+        "400":
+          description: Missing required fields
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "No email provided"
+
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "internal server error"
+
+
+
+  /budget/{id}:
     get:
       tags:
         - Budgets
@@ -23,54 +163,22 @@ paths:
         - name: id
           in: path
           required: true
-          description: The ID of the budget to retrieve.
           schema:
             type: string
+          description: The ID of the budget to retrieve.
       responses:
-        '200':
+        "200":
           description: Budget retrieved successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BudgetResponse'
-              example:
-                data:
-                  id: "68f6efd448efcee60e157ace"
-                  userId: "68f68c2fcc5c5d479c0980de"
-                  income: 80000
-                  needs: 2000
-                  saving: 1000
-                  leisure: 500
-                  debts: 300
-                  method: 10
-                  month: "october"
-                  isActive: true
-                  createdAt: "2025-10-21T02:28:36.184Z"
-                  updatedAt: "2025-10-21T02:28:36.184Z"
-
-        '404':
+                $ref: "#/components/schemas/BudgetResponse"
+        "404":
           description: Budget not found
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-              example:
-                message: "No budget with that Id has been found"
+        "500":
+          description: Internal server error
 
-        '500':
-          description: Internal server error due to invalid ID or database failure
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-              example:
-                message: "Cast to ObjectId failed for value \"68f6efd448efcee60e157acgrko\" (type string) at path \"_id\" for model \"budget\""
+  /budgets:
     post:
       tags:
         - Budgets
@@ -82,10 +190,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/BudgetInput' # <--- CORREGIDO: Debe apuntar solo al esquema
-            # Se ha eliminado el bloque 'example' de aquí para obligar a Redoc a usar el del esquema
+              $ref: "#/components/schemas/BudgetInput"
       responses:
-        '201':
+        "201":
           description: Budget created successfully
           content:
             application/json:
@@ -95,7 +202,8 @@ paths:
                   message:
                     type: string
                     example: "created succesfully"
-        '400':
+
+        "400":
           description: Missing required fields or invalid input
           content:
             application/json:
@@ -105,8 +213,8 @@ paths:
                   message:
                     type: string
                     example: "Error to Create"
-                
-        '500':
+
+        "500":
           description: Internal Server Error
           content:
             application/json:
@@ -117,9 +225,117 @@ paths:
                     type: string
                     example: "Internal Error"
 
+    patch:
+      tags:
+        - Budgets
+      summary: Change the active status of a budget
+      operationId: changeBudgetStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the budget whose status will be changed
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Budget status changed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetStatusResponse"
+              example:
+                message: "changed status succesfully"
+                data:
+                  id: "68f6f49f141466a1a607ba81"
+                  userId: "68f68c2fcc5c5d479c0980de"
+                  income: 80000
+                  needs: 2000
+                  saving: 1000
+                  leisure: 500
+                  debts: 300
+                  method: 10
+                  month: "october"
+                  isActive: false
+                  createdAt: "2025-10-21T02:49:03.049Z"
+                  updatedAt: "2025-11-19T19:51:24.228Z"
+
+        "400":
+          description: No budget found with that ID
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "No budget with that Id has been found"
+
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Unexpected database error"
+
+
 components:
   schemas:
-  # POST
+    UserInput:
+      type: object
+      required:
+        - name
+        - lastName
+        - Type_user
+        - email
+        - password
+        - monthlyIncome
+      properties:
+        name:
+          type: string
+          description: First name of the user
+          example: John
+        lastName:
+          type: string
+          description: Last name of the user
+          example: Doe
+        Type_user:
+          type: string
+          description: Type of user (e.g., 'standard', 'admin')
+          example: standard
+        email:
+          type: string
+          format: email
+          description: User email
+          example: johndoe@example.com
+        password:
+          type: string
+          format: password
+          description: User password (raw)
+          example: mySecurePassword123
+        monthlyIncome:
+          type: number
+          description: Monthly income of the user
+          example: 80000
+
+      example:
+        name: "John"
+        lastName: "Doe"
+        Type_user: "standard"
+        email: "johndoe@example.com"
+        password: "mySecurePassword123"
+        monthlyIncome: 80000
+
+
+    # ============================
+    # POST - BudgetInput
+    # ============================
     BudgetInput:
       type: object
       required:
@@ -137,35 +353,20 @@ components:
           description: The ID of the user the budget belongs to.
         income:
           type: number
-          format: float
-          description: Total monthly income.
         needs:
           type: number
-          format: float
-          description: Amount allocated to needs.
         saving:
           type: number
-          format: float
-          description: Amount allocated to savings.
         leisure:
           type: number
-          format: float
-          description: Amount allocated to leisure/wants.
         debts:
           type: number
-          format: float
-          description: Amount allocated to debt payments.
         method:
           type: number
-          format: integer
           description: Budgeting method used (e.g., 503020 for 50/30/20 rule).
         month:
           type: string
-          format: date-month
-          description: The month the budget applies to.
-        
 
-      # --- ¡LA SOLUCIÓN! EL EJEMPLO DEBE ESTAR AQUÍ EN EL ESQUEMA ---
       example:
         userId: "68f68c2fcc5c5d479c0980de"
         income: 80000
@@ -176,48 +377,46 @@ components:
         method: 10
         month: "october"
 
-        #GET
 
-  BudgetResponse:
+    # ============================
+    # GET - BudgetResponse
+    # ============================
+    BudgetResponse:
       type: object
       properties:
         data:
-          type: object
-          properties:
-            id:
-              type: string
-            userId:
-              type: string
-            income:
-              type: number
-              format: float
-            needs:
-              type: number
-              format: float
-            saving:
-              type: number
-              format: float
-            leisure:
-              type: number
-              format: float
-            debts:
-              type: number
-              format: float
-            method:
-              type: number
-            month:
-              type: string
-            isActive:
-              type: boolean
-            createdAt:
-              type: string
-              format: date-time
-            updatedAt:
-              type: string
-              format: date-time
+          $ref: "#/components/schemas/Budget"
 
-        
-        
-    
-    
-    
+
+    # ============================
+    # Shared Budget Schema
+    # ============================
+    Budget:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        income:
+          type: number
+        needs:
+          type: number
+        saving:
+          type: number
+        leisure:
+          type: number
+        debts:
+          type: number
+        method:
+          type: number
+        month:
+          type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
