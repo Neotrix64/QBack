@@ -25,11 +25,7 @@ export const createTransaction = async (req: Request, res: Response) =>{
     }
 }
 
-interface Params {
-  id: string;
-}
-
-export const getId = async (req: Request<Params>, res: Response) =>{
+export const getId = async (req: Request, res: Response) =>{
     try{
     const {id} = req.params;
     const idObtained = await TransactionUseCase.obtenerPorId(id)
@@ -44,7 +40,7 @@ export const getId = async (req: Request<Params>, res: Response) =>{
     }
 }
 
-export const changeStatus = async (req: Request<Params>, res: Response) =>{
+export const changeStatus = async (req: Request, res: Response) =>{
     try{
         const {id} = req.params;
     const idObtained = await TransactionUseCase.cambiarEstadoActividad(id)
