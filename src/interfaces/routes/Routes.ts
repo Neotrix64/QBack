@@ -5,6 +5,7 @@ import { createTransaction, getId, changeStatus } from "../controllers/Transacti
 import { createBudget, getBudget, changeBudgetStatus } from "../controllers/BudgetController";
 import { createTax, getTaxById, changeTaxStatus } from "../controllers/TaxesController";
 import { createCountry, getCountries, getCountryById, updateCountry } from "../controllers/CountryController";
+import { verifyToken } from "../middlewares/JWT"
 
 const router = Router();
 
@@ -50,29 +51,32 @@ const readLimiter = rateLimit({
 // LIMITE GENERAL
 router.use(generalLimiter);
 
-// AUTENTICACION
+// RUTAS PUBLICAS
+
 router.post("/profile/create", authLimiter, CreateUser);
 router.post("/profile/log", authLimiter, logIn);
 
+// RUTAS PROTEGIDAS
+
 // TRANSACCIONES
-router.post('/transaction/create', writeLimiter, createTransaction);
-router.get('/transaction/:id', readLimiter, getId);
-router.patch('/transaction/:id', writeLimiter, changeStatus);
+router.post('/transaction/create', verifyToken, writeLimiter, createTransaction);
+router.get('/transaction/:id', verifyToken, readLimiter, getId);
+router.patch('/transaction/:id', verifyToken, writeLimiter, changeStatus);
 
 // PRESUPUESTO
-router.post('/budget/create', writeLimiter, createBudget);
-router.get('/budget/:id', readLimiter, getBudget);
-router.patch('/budget/:id', writeLimiter, changeBudgetStatus);
+router.post('/budget/create', verifyToken, writeLimiter, createBudget);
+router.get('/budget/:id', verifyToken, readLimiter, getBudget);
+router.patch('/budget/:id', verifyToken, writeLimiter, changeBudgetStatus);
 
 // IMPUESTOS
-router.post('/tax/create', writeLimiter, createTax);
-router.get('/tax/:id', readLimiter, getTaxById);
-router.patch('/tax/:id', writeLimiter, changeTaxStatus);
+router.post('/tax/create', verifyToken, writeLimiter, createTax);
+router.get('/tax/:id', verifyToken, readLimiter, getTaxById);
+router.patch('/tax/:id', verifyToken, writeLimiter, changeTaxStatus);
 
 // PAISES
-router.post('/country/create', writeLimiter, createCountry);
-router.get('/country/all', readLimiter, getCountries);
-router.get('/country/:id', readLimiter, getCountryById);
-router.patch('/country/:id', writeLimiter, updateCountry);
+router.post('/country/create', verifyToken, writeLimiter, createCountry);
+router.get('/country/all', verifyToken, readLimiter, getCountries);
+router.get('/country/:id', verifyToken, readLimiter, getCountryById);
+router.patch('/country/:id', verifyToken, writeLimiter, updateCountry);
 
 export default router;

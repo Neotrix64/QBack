@@ -40,7 +40,7 @@ export class MongoUserRepository implements UserRepository {
   }
 
   async logearse(email: string, password: string): Promise<string> {
-    const user = await UserModel.findOne({email: email});
+    const user = await UserModel.findOne({email: email}).select('+password');
     if (!user) {
       throw new Error("Invalid credentials (email)");
     }
