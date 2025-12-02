@@ -21,12 +21,4 @@ export class JWTAuthService {
     const options: SignOptions = { expiresIn: this.expiresIn };
     return jwt.sign(payload, this.secret, options);
   }
-
-  verifyToken(token: string): object | null {
-    try {
-      return jwt.verify(token, this.secret) as object;
-    } catch {
-      return null;
-    }
-  }
 }
