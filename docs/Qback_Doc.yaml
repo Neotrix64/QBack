@@ -5,18 +5,35 @@ info:
   description: |
     QBack is a modern API built with **Hexagonal Architecture** and **Node.js** ecosystem technologies. 
     It provides personalized financial calculations, budgets, tax computations, and more.
+    
+    ## Authentication
+    Most endpoints require JWT authentication. Obtain a token via `/profile/log` and include it in the `Authorization` header:
+    ```
+    Authorization: Bearer <your_jwt_token>
+    ```
+    
+    ## Rate Limiting
+    The API implements rate limiting to prevent abuse:
+    - **General limit**: 200 requests per 15 minutes per IP (all routes)
+    - **Authentication endpoints**: 10 requests per 15 minutes (login/register)
+    - **Write operations** (POST/PATCH): 30 requests per 5 minutes
+    - **Read operations** (GET): 60 requests per minute
+    
+    When rate limit is exceeded, you'll receive a `429 Too Many Requests` response with a `Retry-After` header.
 
 tags:
-  - name: Countries
-    description: Country operations such as register new country, update it or get any
+  - name: Authentication
+    description: User authentication and registration (public endpoints)
   - name: Users
-    description: User management endpoints create, login, and profile operations
+    description: User profile management (requires authentication)
+  - name: Countries
+    description: Country operations (public endpoints)
   - name: Budgets
-    description: Budget operations such as creation, retrieval, status update and summary
+    description: Budget operations (requires authentication)
   - name: Taxes
-    description: Tax rule management and retrieval operations
+    description: Tax rule management (requires authentication)
   - name: Transactions
-    description: Transaction operations including creation, retrieval, and status management
+    description: Transaction operations (requires authentication)
 
 servers:
   - url: http://localhost:3000/api
@@ -26,6 +43,174 @@ security:
   - bearerAuth: []
 
 paths:
+  # ==========================================
+  # AUTHENTICATION ENDPOINTS (PUBLIC)
+  # ==========================================
+  /profile/create:
+    post:
+      tags:
+        - Authentication
+      summary: Create a new user account
+      operationId: createUser
+      security: []
+      description: |
+        Creates a new user account. Password is automatically hashed using bcrypt.
+        Returns a JWT token for immediate authentication after registration.
+        
+        **Rate limit**: 10 requests per 15 minutes per IP
+      requestBody:
+        required: true
+        description: User registration details
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+            example:
+              name: "John"
+              lastName: "Doe"
+              Type_user: "standard"
+              email: "john.doe@example.com"
+              password: "securePassword123"
+              monthlyIncome: 5000
+      responses:
+        "201":
+          description: User created successfully — JWT token returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Usuario creado exitosamente"
+                  token:
+                    type: string
+                    description: JWT authentication token
+                    example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      email:
+                        type: string
+                      name:
+                        type: string
+        "400":
+          description: Missing required fields or validation error
+          content:
+            application/json:
+              examples:
+                missingFields:
+                  value:
+                    message: "Todos los campos son requeridos"
+                userExists:
+                  value:
+                    message: "El usuario ya existe"
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+  /profile/log:
+    post:
+      tags:
+        - Authentication
+      summary: Login user
+      operationId: loginUser
+      security: []
+      description: |
+        Authenticates user credentials and returns a JWT token valid for 7 days.
+        
+        **Rate limit**: 10 requests per 15 minutes per IP
+        **Note**: Successful login attempts don't count toward rate limit
+      requestBody:
+        required: true
+        description: User login credentials
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "john.doe@example.com"
+                password:
+                  type: string
+                  format: password
+                  example: "securePassword123"
+      responses:
+        "200":
+          description: Login successful — JWT token returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Login exitoso"
+                  token:
+                    type: string
+                    description: JWT authentication token (valid for 7 days)
+                    example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      email:
+                        type: string
+                      name:
+                        type: string
+        "400":
+          description: Missing email or password
+          content:
+            application/json:
+              examples:
+                noEmail:
+                  value:
+                    message: "no email"
+                noPassword:
+                  value:
+                    message: "no password"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              examples:
+                invalidEmail:
+                  value:
+                    message: "Invalid credentials (email)"
+                invalidPassword:
+                  value:
+                    message: "Invalid credentials (password)"
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+  # ==========================================
+  # COUNTRY ENDPOINTS (PUBLIC)
+  # ==========================================
   /country/create:
     post:
       tags:
@@ -33,6 +218,10 @@ paths:
       summary: Create a new country
       operationId: createCountry
       security: []
+      description: |
+        Creates a new country in the system.
+        
+        **Rate limit**: 30 write operations per 5 minutes
       requestBody:
         required: true
         description: Country object to be created
@@ -69,6 +258,8 @@ paths:
                 missingCoin:
                   value: 
                     message: "No coin provided"
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
         "500":
           description: Internal server error
           content:
@@ -83,6 +274,10 @@ paths:
       summary: Get all countries
       operationId: getAllCountries
       security: []
+      description: |
+        Retrieves a list of all countries in the system.
+        
+        **Rate limit**: 60 read operations per minute
       responses:
         "200":
           description: List of countries retrieved successfully
@@ -92,6 +287,8 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Country"
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
         "500":
           description: Internal server error
           content:
@@ -106,6 +303,10 @@ paths:
       summary: Get country by ID
       operationId: getCountryById
       security: []
+      description: |
+        Retrieves a specific country by its ID.
+        
+        **Rate limit**: 60 read operations per minute
       parameters:
         - name: id
           in: path
@@ -126,6 +327,8 @@ paths:
             application/json:
               example:
                 message: "Id Non existent"
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
         "500":
           description: Internal server error
           content:
@@ -138,6 +341,11 @@ paths:
         - Countries
       summary: Update country fields
       operationId: updateCountry
+      description: |
+        Updates fields of an existing country.
+        
+        **Rate limit**: 30 write operations per 5 minutes
+        **Authentication**: Required
       parameters:
         - name: id
           in: path
@@ -165,12 +373,16 @@ paths:
             application/json:
               example:
                 message: "No update data provided"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
         "404":
           description: Country not found
           content:
             application/json:
               example:
                 message: "Id Non existent"
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
         "500":
           description: Internal server error
           content:
@@ -178,12 +390,20 @@ paths:
               example:
                 message: "Internal server error"
 
+  # ==========================================
+  # TAX ENDPOINTS (PROTECTED)
+  # ==========================================
   /tax/create:
     post:
       tags:
         - Taxes
       summary: Create a new tax rule
       operationId: createTax
+      description: |
+        Creates a new tax rule in the system.
+        
+        **Rate limit**: 30 write operations per 5 minutes
+        **Authentication**: Required
       requestBody:
         required: true
         description: Tax object to be created
@@ -219,6 +439,10 @@ paths:
                 missingRate:
                   value: 
                     message: "No Rate provided"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
         "500":
           description: Internal server error
           content:
@@ -235,6 +459,11 @@ paths:
         - Taxes
       summary: Get tax rule by ID
       operationId: getTaxById
+      description: |
+        Retrieves a specific tax rule by its ID.
+        
+        **Rate limit**: 60 read operations per minute
+        **Authentication**: Required
       parameters:
         - name: id
           in: path
@@ -252,6 +481,8 @@ paths:
                 properties:
                   message:
                     $ref: "#/components/schemas/Tax"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
         "404":
           description: Tax not found
           content:
@@ -261,6 +492,8 @@ paths:
                 properties:
                   message:
                     type: string
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
         "500":
           description: Internal server error
           content:
@@ -276,6 +509,11 @@ paths:
         - Taxes
       summary: Change status (isActive) of a tax rule
       operationId: changeStatusTax
+      description: |
+        Toggles the isActive status of a tax rule.
+        
+        **Rate limit**: 30 write operations per 5 minutes
+        **Authentication**: Required
       parameters:
         - name: id
           in: path
@@ -295,6 +533,8 @@ paths:
                     type: string
                   data:
                     $ref: "#/components/schemas/Tax"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
         "404":
           description: Tax not found
           content:
@@ -304,6 +544,8 @@ paths:
                 properties:
                   message:
                     type: string
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
         "500":
           description: Internal server error
           content:
@@ -314,12 +556,20 @@ paths:
                   message:
                     type: string
 
+  # ==========================================
+  # TRANSACTION ENDPOINTS (PROTECTED)
+  # ==========================================
   /transaction/create:
     post:
       tags:
         - Transactions
       summary: Create a new transaction
       operationId: createTransaction
+      description: |
+        Creates a new transaction for the authenticated user.
+        
+        **Rate limit**: 30 write operations per 5 minutes
+        **Authentication**: Required
       requestBody:
         required: true
         description: Transaction object to be created
@@ -348,6 +598,10 @@ paths:
                 properties:
                   message:
                     type: string
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
         "500":
           description: Unexpected server error / non existent user
           content:
@@ -364,6 +618,11 @@ paths:
         - Transactions
       summary: Get transaction by ID
       operationId: getTransactionById
+      description: |
+        Retrieves a specific transaction by its ID.
+        
+        **Rate limit**: 60 read operations per minute
+        **Authentication**: Required
       parameters:
         - name: id
           in: path
@@ -381,6 +640,8 @@ paths:
                 properties:
                   data:
                     $ref: "#/components/schemas/Transaction"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
         "404":
           description: Transaction not found
           content:
@@ -390,6 +651,8 @@ paths:
                 properties:
                   message:
                     type: string
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
         "500":
           description: Internal server error
           content:
@@ -405,7 +668,11 @@ paths:
         - Transactions
       summary: Change status of a transaction
       operationId: changeTransactionStatus
-      description: Toggles the isActive status of the transaction between true and false
+      description: |
+        Toggles the isActive status of the transaction between true and false.
+        
+        **Rate limit**: 30 write operations per 5 minutes
+        **Authentication**: Required
       parameters:
         - name: id
           in: path
@@ -425,6 +692,8 @@ paths:
                     type: string
                   data:
                     $ref: "#/components/schemas/Transaction"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
         "404":
           description: Transaction not found
           content:
@@ -434,6 +703,8 @@ paths:
                 properties:
                   message:
                     type: string
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
         "500":
           description: Internal server error
           content:
@@ -444,195 +715,20 @@ paths:
                   message:
                     type: string
 
-  /profile/log:
-    post:
-      tags:
-        - Users
-      summary: Login user
-      operationId: loginUser
-      security: []
-      requestBody:
-        required: true
-        description: User login credentials
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - email
-                - password
-              properties:
-                email:
-                  type: string
-                  format: email
-                password:
-                  type: string
-                  format: password
-      responses:
-        "200":
-          description: Login successful — JWT token returned
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  payload:
-                    type: string
-                    description: JWT authentication token
-        "401":
-          description: Invalid credentials
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-        "500":
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-
-  /profile/create:
-    post:
-      tags:
-        - Users
-      summary: Create a new user
-      operationId: createUser
-      security: []
-      requestBody:
-        required: true
-        description: User object to be created
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UserInput"
-      responses:
-        "201":
-          description: User created successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                      name:
-                        type: string
-                      lastName:
-                        type: string
-                      plan:
-                        type: string
-        "400":
-          description: Missing required fields
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-        "500":
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-
-  /budget/{id}:
-    get:
-      tags:
-        - Budgets
-      summary: Get a budget by ID
-      operationId: getBudgetById
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-          description: The ID of the budget to retrieve
-      responses:
-        "200":
-          description: Budget retrieved successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BudgetResponse"
-        "404":
-          description: Budget not found
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-        "500":
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-
-    patch:
-      tags:
-        - Budgets
-      summary: Change the active status of a budget
-      operationId: changeBudgetStatus
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: The ID of the budget whose status will be changed
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Budget status changed successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BudgetStatusResponse"
-        "400":
-          description: No budget found with that ID
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-        "500":
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-
-  /budgets:
+  # ==========================================
+  # BUDGET ENDPOINTS (PROTECTED)
+  # ==========================================
+  /budget/create:
     post:
       tags:
         - Budgets
       summary: Create a new budget
       operationId: createBudget
+      description: |
+        Creates a new budget for the authenticated user.
+        
+        **Rate limit**: 30 write operations per 5 minutes
+        **Authentication**: Required
       requestBody:
         description: Budget object to be created
         required: true
@@ -659,8 +755,107 @@ paths:
                 properties:
                   message:
                     type: string
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
         "500":
           description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+  /budget/{id}:
+    get:
+      tags:
+        - Budgets
+      summary: Get a budget by ID
+      operationId: getBudgetById
+      description: |
+        Retrieves a specific budget by its ID.
+        
+        **Rate limit**: 60 read operations per minute
+        **Authentication**: Required
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The ID of the budget to retrieve
+      responses:
+        "200":
+          description: Budget retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          description: Budget not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+    patch:
+      tags:
+        - Budgets
+      summary: Change the active status of a budget
+      operationId: changeBudgetStatus
+      description: |
+        Toggles the isActive status of a budget.
+        
+        **Rate limit**: 30 write operations per 5 minutes
+        **Authentication**: Required
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the budget whose status will be changed
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Budget status changed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetStatusResponse"
+        "400":
+          description: No budget found with that ID
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
+        "500":
+          description: Internal server error
           content:
             application/json:
               schema:
@@ -675,7 +870,82 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: JWT token obtained from /profile/log endpoint
+      description: |
+        JWT token obtained from `/profile/log` or `/profile/create` endpoints.
+        Token is valid for 7 days.
+        
+        Include in requests as:
+        ```
+        Authorization: Bearer <your_token_here>
+        ```
+
+  responses:
+    UnauthorizedError:
+      description: Authentication required or token invalid/expired
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+          examples:
+            noToken:
+              value:
+                error: "Token no proporcionado"
+            invalidToken:
+              value:
+                error: "Token inválido"
+            expiredToken:
+              value:
+                error: "Token expirado"
+            invalidFormat:
+              value:
+                error: "Formato de token inválido"
+
+    RateLimitExceeded:
+      description: Rate limit exceeded
+      headers:
+        X-RateLimit-Limit:
+          description: The maximum number of requests allowed in the time window
+          schema:
+            type: integer
+          example: 200
+        X-RateLimit-Remaining:
+          description: The number of requests remaining in the current time window
+          schema:
+            type: integer
+          example: 0
+        X-RateLimit-Reset:
+          description: The time at which the current rate limit window resets (Unix timestamp)
+          schema:
+            type: integer
+          example: 1640000000
+        Retry-After:
+          description: Number of seconds to wait before making another request
+          schema:
+            type: integer
+          example: 900
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+          examples:
+            generalLimit:
+              value:
+                error: "Too many requests, try again in some minutes"
+            authLimit:
+              value:
+                error: "Too many requests, try again in 15 minutes"
+            writeLimit:
+              value:
+                error: "Too many requests, wait some minutes"
+            readLimit:
+              value:
+                error: "Too many requests, try again in some minutes"
 
   schemas:
     CountryInput:
@@ -902,7 +1172,7 @@ components:
         password:
           type: string
           format: password
-          description: User password
+          description: User password (will be hashed with bcrypt)
           minLength: 6
         monthlyIncome:
           type: number
@@ -978,17 +1248,6 @@ components:
         saving:
           type: number
           format: float
-          description: Budget allocated for savings
-        leisure:
-          type: number
-          format: float
-          description: Budget allocated for leisure
-        debts:
-          type: number
-          format: float
-          description: Budget allocated for debts
-        method:
-          type: number
           description: Budgeting method used
         month:
           type: string
