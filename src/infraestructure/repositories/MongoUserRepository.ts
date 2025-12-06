@@ -53,7 +53,8 @@ export class MongoUserRepository implements UserRepository {
 
     const token = authService.generateToken({
       id: user.id,
-      email: user.email
+      email: user.email,
+      isAdmin: user.isAdmin
     });
     return token
   }
@@ -75,6 +76,7 @@ export class MongoUserRepository implements UserRepository {
       Budget: userDoc.budget?.map((t: any) => t.toString()) ?? [],
       Country: userDoc.Country,
       Type_user: userDoc.Type_user,
+      isAdmin: userDoc.isAdmin,
       isActive: userDoc.isActive,
       createdAt: userDoc.createdAt,
       updatedAt: userDoc.updatedAt,

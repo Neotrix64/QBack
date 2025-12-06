@@ -16,6 +16,7 @@ export interface UserDocument extends Document {
     Type_user : string;
     createdAt?: Date;
     updatedAt?: Date;
+    isAdmin?: boolean,
     isActive: string,
 }
 
@@ -33,6 +34,7 @@ const UserSchema: Schema = new Schema({
     plan: {type: String, required: true, unique: false, default: "free"},
     Country : {type : String, required: true, unique: true},
     Type_user : {type : String , required : true , unique: true},
+    isAdmin: {type: Boolean, required: false, unique: false, default: false},
     isActive: {type: Boolean, required: false, unique: false, default: true}
 },{
     timestamps: true

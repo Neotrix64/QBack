@@ -10,6 +10,7 @@ declare global {
       user?: {
         id: string;
         email: string;
+        isAdmin: boolean
       };
     }
   }
@@ -47,6 +48,7 @@ export const verifyToken = (req: Request, res: Response, next: NextFunction) => 
     req.user = {
       id: decoded.id,
       email: decoded.email,
+      isAdmin: decoded.isAdmin
     };
     
     next();
@@ -72,20 +74,20 @@ export const verifyToken = (req: Request, res: Response, next: NextFunction) => 
 
 //ESTE CONTROLADOR LO TERMINARE DE IMPLEMENTAR EN VERSIONES FUTURAS
 
-// export const verifyAdmin = (req: Request, res: Response, next: NextFunction) => {
-//   if (!req.user) {
-//     return res.status(401).json({
-//       error: 'No autenticado'
-//     });
-//   }
+export const verifyAdmin = (req: Request, res: Response, next: NextFunction) => {
+  if (!req.user) {
+    return res.status(401).json({
+      error: 'No autenticado'
+    });
+  }
 
-//   const isAdmin = false;
+  const isAdmin = req.user.isAdmin;
   
-//   if (!isAdmin) {
-//     return res.status(403).json({
-//       error: 'No tienes permisos de administrador'
-//     });
-//   }
+  if (!isAdmin) {
+    return res.status(403).json({
+      error: 'No tienes permisos de administrador'
+    });
+  }
   
-//   next();
-// };
+  next();
+};
