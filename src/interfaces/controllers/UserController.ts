@@ -13,6 +13,8 @@ export const CreateUser = async (req: Request, res: Response) =>{
     try {
       const body: User = req.body;
 
+      if(body.isAdmin) return res.status(400).json({ message: "You can't give yourself admin permissions" });
+
       const requiredFields = {
             name: "No Name provided",
             lastName: "No Last Name provided",
