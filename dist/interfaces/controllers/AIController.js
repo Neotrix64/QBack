@@ -3,8 +3,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.chatWithAI = void 0;
 const AIApplication_1 = require("../../application/AIApplication");
 const GroqAdapter_1 = require("../../infraestructure/services/GroqAdapter");
+const MongoChatRepository_1 = require("../../infraestructure/repositories/MongoChatRepository");
 const aiService = new GroqAdapter_1.GroqAdapter();
-const aiApp = new AIApplication_1.AIApplication(aiService);
+const chatRepo = new MongoChatRepository_1.MongoChatRepository();
+const aiApp = new AIApplication_1.AIApplication(aiService, chatRepo);
 const chatWithAI = async (req, res) => {
     try {
         const { message } = req.body;

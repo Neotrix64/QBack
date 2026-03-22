@@ -1,5 +1,6 @@
 import Groq from "groq-sdk";
 import { IAIService } from "../../domain/ports/IAIService";
+import { Message } from "../../domain/models/Message";
 
 export class GroqAdapter implements IAIService {
     private groq: Groq;
@@ -8,7 +9,7 @@ export class GroqAdapter implements IAIService {
         this.groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
     }
 
-    async chat(message: string, context?: string): Promise<string> {
+    async chat(message: string, context?: string, history: Message[] = []): Promise<string> {
         const systemPrompt = `Eres un asistente de call center inteligente y profesional. 
         Tu trabajo es:
         - Resolver consultas de clientes de manera clara y eficiente
@@ -19,18 +20,26 @@ export class GroqAdapter implements IAIService {
 
         ${context ? `Contexto adicional sobre el usuario: ${context}` : ''}`;
 
+        const formattedHistory = history.map(msg => ({
+            role: msg.role as 'user' | 'assistant' | 'system',
+            content: msg.content
+        }));
+
+        const messagesPayload: any[] = [
+            {
+                role: "system",
+                content: systemPrompt
+            },
+            ...formattedHistory,
+            {
+                role: "user",
+                content: message,
+            },
+        ];
+
         try {
             const completion = await this.groq.chat.completions.create({
-                messages: [
-                    {
-                        role: "system",
-                        content: systemPrompt
-                    },
-                    {
-                        role: "user",
-                        content: message,
-                    },
-                ],
+                messages: messagesPayload,
                 model: "openai/gpt-oss-20b",
             });
 

@@ -1,9 +1,11 @@
 import { Request, Response } from "express";
 import { AIApplication } from "../../application/AIApplication";
 import { GroqAdapter } from "../../infraestructure/services/GroqAdapter";
+import { MongoChatRepository } from "../../infraestructure/repositories/MongoChatRepository";
 
 const aiService = new GroqAdapter();
-const aiApp = new AIApplication(aiService);
+const chatRepo = new MongoChatRepository();
+const aiApp = new AIApplication(aiService, chatRepo);
 
 export const chatWithAI = async (req: Request, res: Response): Promise<void> => {
     try {

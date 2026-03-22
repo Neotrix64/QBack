@@ -9,7 +9,7 @@ class GroqAdapter {
     constructor() {
         this.groq = new groq_sdk_1.default({ apiKey: process.env.GROQ_API_KEY });
     }
-    async chat(message, context) {
+    async chat(message, context, history = []) {
         const systemPrompt = `Eres un asistente de call center inteligente y profesional. 
         Tu trabajo es:
         - Resolver consultas de clientes de manera clara y eficiente
@@ -19,18 +19,24 @@ class GroqAdapter {
         - Si no sabes algo, ser honesto al respecto
 
         ${context ? `Contexto adicional sobre el usuario: ${context}` : ''}`;
+        const formattedHistory = history.map(msg => ({
+            role: msg.role,
+            content: msg.content
+        }));
+        const messagesPayload = [
+            {
+                role: "system",
+                content: systemPrompt
+            },
+            ...formattedHistory,
+            {
+                role: "user",
+                content: message,
+            },
+        ];
         try {
             const completion = await this.groq.chat.completions.create({
-                messages: [
-                    {
-                        role: "system",
-                        content: systemPrompt
-                    },
-                    {
-                        role: "user",
-                        content: message,
-                    },
-                ],
+                messages: messagesPayload,
                 model: "openai/gpt-oss-20b",
             });
             return completion.choices[0]?.message?.content || "Lo siento, no pude generar una respuesta.";

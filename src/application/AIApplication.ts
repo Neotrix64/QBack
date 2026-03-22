@@ -3,8 +3,13 @@ import { UserModel } from "../infraestructure/models/UserModel";
 import "../infraestructure/models/TransactionModel";
 import "../infraestructure/models/BudgetModel";
 
+import { ChatRepository } from "../domain/repositories/ChatRepository";
+
 export class AIApplication {
-    constructor(private readonly aiService: IAIService) {}
+    constructor(
+        private readonly aiService: IAIService,
+        private readonly chatRepo: ChatRepository
+    ) {}
 
     async processUserQuery(userId: string, message: string): Promise<string> {
         // Obtenemos el contexto del usuario poblando sus transacciones y presupuestos
@@ -29,6 +34,26 @@ export class AIApplication {
             `;
         }
 
-        return await this.aiService.chat(message, context);
+        // Obtener historial de chat
+        const history = await this.chatRepo.getRecentByUser(userId, 10);
+
+        // Llamar a Groq con el historial incluido
+        const responseMessage = await this.aiService.chat(message, context, history);
+
+        // Guardar ambos mensajes asíncronamente (sin bloquear la respuesta)
+        Promise.all([
+            this.chatRepo.save({
+                userId,
+                role: "user",
+                content: message
+            }),
+            this.chatRepo.save({
+                userId,
+                role: "assistant",
+                content: responseMessage
+            })
+        ]).catch(err => console.error("Error guardando el historial de chat:", err));
+
+        return responseMessage;
     }
 }
