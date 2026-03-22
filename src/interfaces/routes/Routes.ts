@@ -5,6 +5,7 @@ import { createTransaction, getId, changeStatus } from "../controllers/Transacti
 import { createBudget, getBudget, changeBudgetStatus } from "../controllers/BudgetController";
 import { createTax, getTaxById, changeTaxStatus } from "../controllers/TaxesController";
 import { createCountry, getCountries, getCountryById, updateCountry } from "../controllers/CountryController";
+import { chatWithAI } from "../controllers/AIController";
 import { verifyToken, verifyAdmin } from "../middlewares/JWT"
 
 const router = Router();
@@ -78,5 +79,8 @@ router.post('/country/create', verifyToken, verifyAdmin, writeLimiter, createCou
 router.get('/country/all', verifyToken, readLimiter, getCountries);
 router.get('/country/:id', verifyToken, readLimiter, getCountryById);
 router.patch('/country/:id', verifyToken, verifyAdmin, writeLimiter, updateCountry);
+
+// AI
+router.post('/ai/chat', verifyToken, readLimiter, chatWithAI);
 
 export default router;

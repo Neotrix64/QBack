@@ -1,4 +1,7 @@
 import express from "express";
+import dotenv from "dotenv";
+
+dotenv.config();
 import { conectarDB } from "./infraestructure/database/mongoose";
 import "../src/infraestructure/database/mongoose"
 import router from "./interfaces/routes/Routes";
